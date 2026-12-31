@@ -12,7 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is missing.");
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<AppDbContext>(options => options
+    .UseSqlServer(connectionString)
+    .AddInterceptors(new WakeUpRetry()));
 
 // نظام الحسابات: المستخدمون وكلمات المرور وتسجيل الدخول
 builder.Services
@@ -69,6 +71,8 @@ builder.Services.AddValidation();
 // يجعل كل ردود الخطأ JSON بشكل موحد اسمه Problem Details
 builder.Services.AddProblemDetails();
 
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 // dotnet Snap.Api.dll --migrate: يطبّق ملفات الـ migration ثم يتوقف.
@@ -94,6 +98,9 @@ app.UseStatusCodePages();
 
 app.UseAuthentication(); // من أنت؟ يقرأ الـ cookie
 app.UseAuthorization(); // هل يُسمح لك؟
+
+// هل الـ API يعمل؟ لا يلمس القاعدة عمدًا، حتى لا يوقظها كل فحص ويستهلك الحد المجاني
+app.MapHealthChecks("/api/health");
 
 app.MapAuthEndpoints();
 app.MapProjectEndpoints();

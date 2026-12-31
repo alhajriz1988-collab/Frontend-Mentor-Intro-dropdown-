@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Snap.Api.Models;
 
 namespace Snap.Api.Tests;
@@ -87,4 +90,52 @@ public class AuthTests(SnapApi api)
         var response = await client.GetAsync("/api/auth/me");
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData(null, HttpStatusCode.BadRequest)]
+    [InlineData("wrong", HttpStatusCode.BadRequest)]
+    [InlineData("LET-ME-IN", HttpStatusCode.BadRequest)]
+    [InlineData("let-me-in", HttpStatusCode.OK)]
+    [InlineData(" let-me-in ", HttpStatusCode.OK)] // مسافة زائدة من النسخ واللصق
+    public async Task Register_needs_the_signup_code_when_one_is_set(string? code, HttpStatusCode expected)
+    {
+        using var closed = WithSignupCode("let-me-in");
+
+        var response = await closed.CreateClient().PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(SnapApi.NewEmail(), Password, code));
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_wrong_signup_code_does_not_reveal_who_has_an_account()
+    {
+        var email = SnapApi.NewEmail();
+        await api.CreateClient().PostAsJsonAsync("/api/auth/register", new RegisterRequest(email, Password));
+        using var closed = WithSignupCode("let-me-in");
+
+        var response = await closed.CreateClient().PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, Password, "wrong"));
+
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+        Assert.Equal("SignupCode", Assert.Single(problem!.Errors).Key);
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("let-me-in", true)]
+    public async Task Signup_info_says_whether_a_code_is_needed(string code, bool expected)
+    {
+        using var server = WithSignupCode(code);
+
+        var info = await server.CreateClient().GetFromJsonAsync<SignupInfo>("/api/auth/signup");
+
+        Assert.Equal(expected, info!.CodeRequired);
+    }
+
+    // نسخة من الـ API بإعداد مختلف، على قاعدة الاختبارات نفسها
+    private WebApplicationFactory<Program> WithSignupCode(string code) =>
+        api.WithWebHostBuilder(builder => builder.UseSetting("SignupCode", code));
 }

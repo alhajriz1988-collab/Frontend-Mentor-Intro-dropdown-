@@ -18,6 +18,12 @@ export async function serverGet(path: string): Promise<Response | null> {
   }
 }
 
+// هل يطلب الخادم رمزًا لإنشاء حساب؟
+export async function isSignupCodeRequired(): Promise<boolean> {
+  const response = await serverGet("/api/auth/signup");
+  return response?.ok ? (await response.json()).codeRequired : false;
+}
+
 // المستخدم الحالي، أو null إن لم يسجل الدخول
 export async function getUser(): Promise<User | null> {
   const response = await serverGet("/api/auth/me");

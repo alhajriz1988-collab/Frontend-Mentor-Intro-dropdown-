@@ -2,7 +2,7 @@ import { useId } from "react";
 
 interface TextFieldProps {
   label: string;
-  type: "email" | "password";
+  type: "email" | "password" | "text";
   name: string;
   autoComplete: string;
   value: string;

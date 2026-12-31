@@ -36,13 +36,15 @@ const modes = {
 interface AuthFormProps {
   mode: keyof typeof modes;
   next: string; // الصفحة التي نذهب إليها بعد الدخول
+  askForCode: boolean; // الخادم لا يقبل حسابًا جديدًا دون رمز
 }
 
-export default function AuthForm({ mode, next }: AuthFormProps) {
+export default function AuthForm({ mode, next, askForCode }: AuthFormProps) {
   const text = modes[mode];
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [signupCode, setSignupCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -51,7 +53,7 @@ export default function AuthForm({ mode, next }: AuthFormProps) {
     setBusy(true);
     setError(null);
     try {
-      await text.submit(email, password);
+      await text.submit(email, password, signupCode);
       router.replace(next); // يبقى الزر معطلًا إلى أن تفتح الصفحة
     } catch (error) {
       setError(
@@ -63,9 +65,12 @@ export default function AuthForm({ mode, next }: AuthFormProps) {
 
   const emailError = error?.fieldErrors.Email?.[0];
   const passwordError = error?.fieldErrors.Password?.[0];
+  const codeError = error?.fieldErrors.SignupCode?.[0];
   // خطأ لا يخص حقلًا بعينه، مثل كلمة مرور غير صحيحة
   const formError =
-    error && !emailError && !passwordError ? error.message : undefined;
+    error && !emailError && !passwordError && !codeError
+      ? error.message
+      : undefined;
 
   return (
     <>
@@ -90,6 +95,18 @@ export default function AuthForm({ mode, next }: AuthFormProps) {
           error={passwordError}
           hint={text.hint}
         />
+        {askForCode || codeError ? (
+          <TextField
+            label="Sign-up code"
+            type="text"
+            name="signup-code"
+            autoComplete="off"
+            value={signupCode}
+            onChange={setSignupCode}
+            error={codeError}
+            hint="Ask the person who shared Snap with you."
+          />
+        ) : null}
         {formError ? (
           <p role="alert" className="text-base text-red-700">
             {formError}

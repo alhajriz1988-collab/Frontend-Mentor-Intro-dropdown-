@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Snap.Domain;
 
 namespace Snap.Api.Models;
 

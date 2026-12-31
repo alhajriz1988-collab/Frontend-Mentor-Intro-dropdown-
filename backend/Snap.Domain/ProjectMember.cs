@@ -1,4 +1,4 @@
-namespace Snap.Api.Models;
+namespace Snap.Domain;
 
 // يربط مستخدمًا بمشروع مع دوره فيه.
 // المستخدم في عدة مشاريع، والمشروع فيه عدة مستخدمين (Many-to-Many).

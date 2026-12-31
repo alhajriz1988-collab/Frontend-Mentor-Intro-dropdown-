@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Snap.Api.Models;
+namespace Snap.Domain;
 
 // مرتبة من الأقل صلاحية إلى الأعلى، لأننا نقارن بينها بـ < في ProjectAccess
 [JsonConverter(typeof(JsonStringEnumConverter<ProjectRole>))]

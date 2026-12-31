@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Snap.Api.Data;
 using Snap.Api.Endpoints;
 using Snap.Api.Live;
 using Snap.Api.Models;
+using Snap.Data;
+using Snap.Domain;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +70,16 @@ builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+// dotnet Snap.Api.dll --migrate: يطبّق ملفات الـ migration ثم يتوقف.
+// يستخدمه Docker قبل تشغيل الـ API، لأن أداة dotnet ef غير موجودة في النشر.
+if (args.Contains("--migrate"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
+    return;
+}
 
 // يلتقط أي خطأ غير متوقع ويرجع 500 دون كشف تفاصيله للمستخدم
 // JSON المكسور خطأ من المرسل، فيبقى رده 400

@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Snap.Api.Models;
+using Snap.Domain;
 
-namespace Snap.Api.Data;
+namespace Snap.Data;
 
 // حلقة الوصل بين الكود وقاعدة البيانات.
 // IdentityDbContext يضيف جداول المستخدمين إلى جداولنا.

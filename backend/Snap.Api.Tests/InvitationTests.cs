@@ -2,8 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Snap.Api.Data;
 using Snap.Api.Models;
+using Snap.Data;
+using Snap.Domain;
 
 namespace Snap.Api.Tests;
 

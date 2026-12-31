@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Snap.Api.Models;
+using Snap.Domain;
 
 namespace Snap.Api.Endpoints;
 

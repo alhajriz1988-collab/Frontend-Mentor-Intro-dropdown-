@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Snap.Api.Models;
+using Snap.Domain;
 
 namespace Snap.Api.Tests;
 

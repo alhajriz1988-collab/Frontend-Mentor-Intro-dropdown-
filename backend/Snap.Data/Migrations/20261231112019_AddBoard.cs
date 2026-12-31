@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Snap.Api.Data.Migrations
+namespace Snap.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddBoard : Migration

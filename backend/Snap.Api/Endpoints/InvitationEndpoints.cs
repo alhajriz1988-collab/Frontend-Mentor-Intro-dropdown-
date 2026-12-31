@@ -3,9 +3,10 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using Snap.Api.Data;
 using Snap.Api.Live;
 using Snap.Api.Models;
+using Snap.Data;
+using Snap.Domain;
 
 namespace Snap.Api.Endpoints;
 

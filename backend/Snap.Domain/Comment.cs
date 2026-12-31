@@ -1,4 +1,4 @@
-namespace Snap.Api.Models;
+namespace Snap.Domain;
 
 public class Comment
 {

@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Snap.Api.Data;
+using Snap.Data;
 
 #nullable disable
 
-namespace Snap.Api.Data.Migrations
+namespace Snap.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261231103908_CreateTasks")]
@@ -24,7 +24,7 @@ namespace Snap.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
+            modelBuilder.Entity("Snap.Domain.TaskItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()

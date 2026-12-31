@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Snap.Api.Data;
+using Snap.Data;
 
 #nullable disable
 
-namespace Snap.Api.Data.Migrations
+namespace Snap.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261231115556_AddCommentsAndActivity")]
@@ -158,7 +158,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.AppUser", b =>
+            modelBuilder.Entity("Snap.Domain.AppUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -223,7 +223,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.Comment", b =>
+            modelBuilder.Entity("Snap.Domain.Comment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -255,7 +255,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("Comments");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.Invitation", b =>
+            modelBuilder.Entity("Snap.Domain.Invitation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -289,7 +289,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("Invitations");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.Project", b =>
+            modelBuilder.Entity("Snap.Domain.Project", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -307,7 +307,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("Projects");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.ProjectMember", b =>
+            modelBuilder.Entity("Snap.Domain.ProjectMember", b =>
                 {
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
@@ -329,7 +329,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("ProjectMembers");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.TaskActivity", b =>
+            modelBuilder.Entity("Snap.Domain.TaskActivity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -369,7 +369,7 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("TaskActivities");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
+            modelBuilder.Entity("Snap.Domain.TaskItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -411,7 +411,7 @@ namespace Snap.Api.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("Snap.Api.Models.AppUser", null)
+                    b.HasOne("Snap.Domain.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -420,7 +420,7 @@ namespace Snap.Api.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("Snap.Api.Models.AppUser", null)
+                    b.HasOne("Snap.Domain.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -435,7 +435,7 @@ namespace Snap.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Snap.Api.Models.AppUser", null)
+                    b.HasOne("Snap.Domain.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -444,22 +444,22 @@ namespace Snap.Api.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("Snap.Api.Models.AppUser", null)
+                    b.HasOne("Snap.Domain.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.Comment", b =>
+            modelBuilder.Entity("Snap.Domain.Comment", b =>
                 {
-                    b.HasOne("Snap.Api.Models.AppUser", "Author")
+                    b.HasOne("Snap.Domain.AppUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Snap.Api.Models.TaskItem", "Task")
+                    b.HasOne("Snap.Domain.TaskItem", "Task")
                         .WithMany("Comments")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -470,9 +470,9 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("Task");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.Invitation", b =>
+            modelBuilder.Entity("Snap.Domain.Invitation", b =>
                 {
-                    b.HasOne("Snap.Api.Models.Project", "Project")
+                    b.HasOne("Snap.Domain.Project", "Project")
                         .WithMany()
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -481,15 +481,15 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("Project");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.ProjectMember", b =>
+            modelBuilder.Entity("Snap.Domain.ProjectMember", b =>
                 {
-                    b.HasOne("Snap.Api.Models.Project", "Project")
+                    b.HasOne("Snap.Domain.Project", "Project")
                         .WithMany("Members")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Snap.Api.Models.AppUser", "User")
+                    b.HasOne("Snap.Domain.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -500,15 +500,15 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.TaskActivity", b =>
+            modelBuilder.Entity("Snap.Domain.TaskActivity", b =>
                 {
-                    b.HasOne("Snap.Api.Models.AppUser", "Actor")
+                    b.HasOne("Snap.Domain.AppUser", "Actor")
                         .WithMany()
                         .HasForeignKey("ActorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Snap.Api.Models.TaskItem", "Task")
+                    b.HasOne("Snap.Domain.TaskItem", "Task")
                         .WithMany("Activity")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -519,9 +519,9 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("Task");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
+            modelBuilder.Entity("Snap.Domain.TaskItem", b =>
                 {
-                    b.HasOne("Snap.Api.Models.Project", "Project")
+                    b.HasOne("Snap.Domain.Project", "Project")
                         .WithMany("Tasks")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -530,14 +530,14 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("Project");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.Project", b =>
+            modelBuilder.Entity("Snap.Domain.Project", b =>
                 {
                     b.Navigation("Members");
 
                     b.Navigation("Tasks");
                 });
 
-            modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
+            modelBuilder.Entity("Snap.Domain.TaskItem", b =>
                 {
                     b.Navigation("Activity");
 

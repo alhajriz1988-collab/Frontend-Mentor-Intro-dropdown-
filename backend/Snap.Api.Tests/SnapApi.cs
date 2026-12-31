@@ -7,8 +7,9 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Snap.Api.Data;
 using Snap.Api.Models;
+using Snap.Data;
+using Snap.Domain;
 
 namespace Snap.Api.Tests;
 

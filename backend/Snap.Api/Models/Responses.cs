@@ -1,3 +1,5 @@
+using Snap.Domain;
+
 namespace Snap.Api.Models;
 
 // أشكال الردود. نرسل ما تحتاجه الواجهة فقط، لا صفوف الجداول كما هي.

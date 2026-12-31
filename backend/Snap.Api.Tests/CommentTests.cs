@@ -1,5 +1,5 @@
 using System.Net;
-using Snap.Api.Models;
+using Snap.Domain;
 
 namespace Snap.Api.Tests;
 

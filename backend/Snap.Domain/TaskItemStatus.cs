@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Snap.Api.Models;
+namespace Snap.Domain;
 
 // أعمدة اللوحة. تنتقل في JSON كنص مثل "InProgress" بدل رقم، فتسهل قراءتها.
 [JsonConverter(typeof(JsonStringEnumConverter<TaskItemStatus>))]

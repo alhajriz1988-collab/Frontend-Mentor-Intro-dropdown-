@@ -1,4 +1,4 @@
-namespace Snap.Api.Models;
+namespace Snap.Domain;
 
 // كل كائن من هذا الصنف يقابل صفًا في جدول Tasks، وكل خاصية تقابل عمودًا.
 public class TaskItem

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Snap.Api.Models;
+namespace Snap.Domain;
 
 // يظهر في JSON كنص مثل "Moved" بدل رقم
 [JsonConverter(typeof(JsonStringEnumConverter<ActivityType>))]

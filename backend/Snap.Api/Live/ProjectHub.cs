@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Snap.Api.Data;
 using Snap.Api.Endpoints;
-using Snap.Api.Models;
+using Snap.Data;
+using Snap.Domain;
 
 namespace Snap.Api.Live;
 

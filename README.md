@@ -90,4 +90,4 @@ dotnet ef migrations add NAME --project Snap.Data --startup-project Snap.Api
 2. مستخدم لقاعدة البيانات بصلاحيات محدودة بدل `sa`.
 3. نسخ احتياطي للقاعدة.
 
-لنشر الواجهة وحدها على Vercel، اضبط **Root Directory** على `frontend`. التفاصيل في [README الواجهة](frontend/README.md).
+يمكن نشر الواجهة وحدها على Vercel، والملف `vercel.json` يحدد مكانها. التفاصيل في [README الواجهة](frontend/README.md).

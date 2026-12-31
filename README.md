@@ -9,11 +9,16 @@
 
 شغّل كل جزء في نافذة منفصلة، من جذر المستودع.
 
-الخلفية، على `http://localhost:5080/api/tasks`:
+الخلفية، على `http://localhost:5080/api/tasks`. تحتاج SQL Server يعمل على جهازك:
 
 ```powershell
-dotnet run --project backend/Snap.Api
+cd backend
+dotnet tool restore
+dotnet ef database update --project Snap.Api
+dotnet run --project Snap.Api
 ```
+
+أمر `database update` ينشئ قاعدة `Snap` وجداولها، ويلزم مرة أولى ثم بعد كل migration جديد. إن كان اسم الخادم عندك غير `localhost`، فغيّره في `backend/Snap.Api/appsettings.Development.json`.
 
 الواجهة، على `http://localhost:3000`:
 

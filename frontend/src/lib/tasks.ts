@@ -11,8 +11,13 @@ export async function createTask(
   return response.json();
 }
 
-export async function renameTask(id: number, title: string) {
-  await send(`/api/tasks/${id}`, "PUT", { title });
+// originalTitle هو العنوان الذي رآه المستخدم، ليكتشف الـ API إن تغيّر بعده
+export async function renameTask(
+  id: number,
+  title: string,
+  originalTitle: string,
+) {
+  await send(`/api/tasks/${id}`, "PUT", { title, originalTitle });
 }
 
 export async function moveTask(id: number, status: TaskStatus, index: number) {

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Snap.Api.Data;
+using Snap.Api.Live;
 using Snap.Api.Models;
 
 namespace Snap.Api.Endpoints;
@@ -42,7 +43,11 @@ public static class ProjectEndpoints
         });
 
         // حذف مشروع، للمالك فقط. قاعدة البيانات تحذف مهامه وأعضاءه ودعواته معه (Cascade)
-        projects.MapDelete("/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
+        projects.MapDelete("/{id:int}", async (
+            int id,
+            ClaimsPrincipal user,
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             if (await ProjectAccess.Deny(db, user, id, ProjectRole.Owner) is { } denied)
             {
@@ -50,6 +55,7 @@ public static class ProjectEndpoints
             }
 
             await db.Projects.Where(p => p.Id == id).ExecuteDeleteAsync();
+            await notifier.Changed(id);
 
             return Results.NoContent();
         });

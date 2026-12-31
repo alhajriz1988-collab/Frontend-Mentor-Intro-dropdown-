@@ -12,7 +12,10 @@ public record CreateTaskRequest(
 public record UpdateTaskRequest(
     [Required(ErrorMessage = "Enter a title.")]
     [MaxLength(TaskItem.MaxTitleLength, ErrorMessage = "Title must be {1} characters or fewer.")]
-    string Title);
+    string Title,
+    // العنوان الذي كان المستخدم يراه قبل التعديل، لنكتشف إن غيّره شخص آخر
+    [Required(ErrorMessage = "The original title is missing.")]
+    string OriginalTitle);
 
 // انقل المهمة إلى هذا العمود، في هذا المكان منه (0 يعني الأعلى)
 public record MoveTaskRequest(

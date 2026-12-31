@@ -13,7 +13,7 @@ interface BoardColumnProps {
   tasks: Task[];
   canEdit: boolean;
   locked: boolean;
-  onRename: (id: number, title: string) => Promise<void>;
+  onRename: (task: Task, title: string) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 

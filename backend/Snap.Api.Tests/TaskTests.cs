@@ -44,9 +44,24 @@ public class TaskTests(SnapApi api)
 
         await client.MoveTask(task.Id, TaskItemStatus.Done, 0);
 
-        await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New"));
+        await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New", "Old"));
 
         Assert.Equal([new TaskResponse(task.Id, "New", TaskItemStatus.Done)], await client.GetTasks(project.Id));
+    }
+
+    [Fact]
+    public async Task Update_is_rejected_when_someone_else_changed_the_title()
+    {
+        var client = await api.LoggedInClient();
+        var project = await client.CreateProject();
+        var task = await client.CreateTask(project.Id, "Old");
+        await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("First", "Old"));
+
+        // يحاول الثاني الحفظ وهو ما زال يرى "Old"
+        var response = await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("Second", "Old"));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("First", (await client.GetTasks(project.Id)).Single().Title);
     }
 
     [Fact]

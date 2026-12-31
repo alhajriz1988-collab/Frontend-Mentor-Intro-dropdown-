@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Snap.Api.Data;
 using Snap.Api.Endpoints;
+using Snap.Api.Live;
 using Snap.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,6 +58,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 builder.Services.AddAuthorization();
 
+// التحديث المباشر
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ProjectNotifier>();
+
 // يفحص المدخلات تلقائيًا ويرجع 400 مع سبب الرفض
 builder.Services.AddValidation();
 
@@ -84,5 +89,6 @@ app.MapProjectEndpoints();
 app.MapTaskEndpoints();
 app.MapMemberEndpoints();
 app.MapInvitationEndpoints();
+app.MapHub<ProjectHub>("/api/hub");
 
 app.Run();

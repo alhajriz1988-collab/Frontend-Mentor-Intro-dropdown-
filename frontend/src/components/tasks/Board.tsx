@@ -20,6 +20,7 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { ApiError } from "../../lib/api";
 import { columns, columnTasks, placeTask } from "../../lib/board";
 import { errorMessage } from "../../lib/errorMessage";
 import {
@@ -58,6 +59,15 @@ export default function Board({
   const [beforeDrag, setBeforeDrag] = useState(initialTasks);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  // router.refresh() يأتي بقائمة جديدة من الخادم، فننسخها إلى اللوحة.
+  // أثناء السحب ننتظر حتى لا تتحرك البطاقات تحت يد المستخدم، وأثناء الحفظ
+  // نتجاهلها لأنها قد تسبق النقلة، وبعد الحفظ تأتي قائمة أحدث.
+  const [seenTasks, setSeenTasks] = useState(initialTasks);
+  if (initialTasks !== seenTasks && activeId === null) {
+    setSeenTasks(initialTasks);
+    if (!saving) setTasks(initialTasks);
+  }
 
   const sensors = useSensors(
     // المسافة والمهلة تميّزان السحب عن النقر وعن تمرير الصفحة
@@ -138,8 +148,16 @@ export default function Board({
       // نعيد هذه المهمة وحدها، فقد تكون أُضيفت مهام أثناء الحفظ
       setTasks((current) => placeTask(current, id, old.status, oldIndex));
       setError(errorMessage(error));
+      refreshIfOutdated(error);
     } finally {
       setSaving(false);
+    }
+  }
+
+  // لا نحدّث بعد كل فشل: إن كان الخادم متوقفًا فستختفي اللوحة وما كتبه المستخدم
+  function refreshIfOutdated(error: unknown) {
+    if (error instanceof ApiError && error.outdated) {
+      router.refresh();
     }
   }
 
@@ -152,16 +170,26 @@ export default function Board({
   // وإلا عرضت صفحة المشاريع عددًا قديمًا عند الرجوع إليها.
   async function handleAdd(title: string) {
     const task = await createTask(projectId, title);
-    setTasks((current) => [...current, task]);
+    // قد يصل التحديث المباشر قبل رد الإضافة، فلا نضيف المهمة مرتين
+    setTasks((current) =>
+      current.some(({ id }) => id === task.id) ? current : [...current, task],
+    );
     router.refresh();
   }
 
-  async function handleRename(id: number, title: string) {
-    await renameTask(id, title);
-    setTasks((current) =>
-      current.map((task) => (task.id === id ? { ...task, title } : task)),
-    );
-    router.refresh();
+  async function handleRename(task: Task, title: string) {
+    try {
+      await renameTask(task.id, title, task.title);
+      setTasks((current) =>
+        current.map((other) =>
+          other.id === task.id ? { ...other, title } : other,
+        ),
+      );
+      router.refresh();
+    } catch (error) {
+      refreshIfOutdated(error); // إن غيّره شخص آخر، نجلب عنوانه الجديد
+      throw error; // البطاقة تعرض الرسالة
+    }
   }
 
   async function handleDelete(id: number) {

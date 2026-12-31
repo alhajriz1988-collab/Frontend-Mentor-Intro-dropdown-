@@ -1,6 +1,8 @@
+using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -50,9 +52,12 @@ public class SnapApi : WebApplicationFactory<Program>, IAsyncLifetime
     }
 
     // متصفح جديد بحساب جديد. كل عميل يحتفظ بالـ cookie الخاص به.
-    public async Task<HttpClient> LoggedInClient()
+    public Task<HttpClient> LoggedInClient() => LoggedInClient(new CookieContainer());
+
+    // نمرر cookies من الخارج حين نحتاج استخدامها في اتصال SignalR أيضًا
+    public async Task<HttpClient> LoggedInClient(CookieContainer cookies)
     {
-        var client = CreateClient();
+        var client = CreateDefaultClient(new CookieContainerHandler(cookies));
         var response = await client.PostAsJsonAsync(
             "/api/auth/register",
             new RegisterRequest(NewEmail(), "correct horse"));

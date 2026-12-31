@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Snap.Api.Data;
+using Snap.Api.Live;
 using Snap.Api.Models;
 
 namespace Snap.Api.Endpoints;
@@ -34,7 +35,8 @@ public static class MemberEndpoints
             string memberId,
             ChangeRoleRequest request,
             ClaimsPrincipal user,
-            AppDbContext db) =>
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             if (await ProjectAccess.Deny(db, user, projectId, ProjectRole.Owner) is { } denied)
             {
@@ -54,6 +56,7 @@ public static class MemberEndpoints
 
             member.Role = request.Role;
             await db.SaveChangesAsync();
+            await notifier.Changed(projectId);
 
             return Results.NoContent();
         });
@@ -63,7 +66,8 @@ public static class MemberEndpoints
             int projectId,
             string memberId,
             ClaimsPrincipal user,
-            AppDbContext db) =>
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             var required = memberId == user.GetId() ? ProjectRole.Viewer : ProjectRole.Owner;
             if (await ProjectAccess.Deny(db, user, projectId, required) is { } denied)
@@ -84,6 +88,7 @@ public static class MemberEndpoints
 
             db.ProjectMembers.Remove(member);
             await db.SaveChangesAsync();
+            await notifier.Changed(projectId);
 
             return Results.NoContent();
         });

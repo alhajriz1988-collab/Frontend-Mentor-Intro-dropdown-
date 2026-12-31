@@ -8,6 +8,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly fieldErrors: FieldErrors = {},
+    // true إن كان ما يعرضه المتصفح قديمًا، فيفيد طلب البيانات من جديد
+    readonly outdated = false,
   ) {
     super(message);
   }
@@ -52,12 +54,21 @@ async function readError(response: Response) {
     );
   }
 
-  if (response.status === 403) {
-    return new ApiError(problem?.detail ?? "You are not allowed to do this.");
+  // 403: دورك لا يسمح. 409: غيّرها شخص آخر قبلك.
+  if (response.status === 403 || response.status === 409) {
+    return new ApiError(
+      problem?.detail ?? "You are not allowed to do this.",
+      {},
+      true,
+    );
   }
 
   if (response.status === 404) {
-    return new ApiError("This item no longer exists. Refresh the page.");
+    return new ApiError(
+      "This item no longer exists. Refresh the page.",
+      {},
+      true,
+    );
   }
 
   return new ApiError("Something went wrong. Please try again.");

@@ -82,7 +82,7 @@ public class IsolationTests(SnapApi api)
         if (method is "POST" or "PUT")
         {
             // محتوى صحيح، حتى يكون سبب الرفض هو الملكية لا التحقق من المدخلات
-            request.Content = JsonContent.Create(new { Title = "Hacked", Status = "Done", Index = 0, Role = "Member" });
+            request.Content = JsonContent.Create(new { Title = "Hacked", OriginalTitle = "Buy domain", Status = "Done", Index = 0, Role = "Member" });
         }
 
         return request;

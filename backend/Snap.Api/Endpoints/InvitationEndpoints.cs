@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Snap.Api.Data;
+using Snap.Api.Live;
 using Snap.Api.Models;
 
 namespace Snap.Api.Endpoints;
@@ -87,7 +88,11 @@ public static class InvitationEndpoints
             return preview is null ? Results.NotFound() : Results.Ok(preview);
         });
 
-        join.MapPost("/accept", async (string token, ClaimsPrincipal user, AppDbContext db) =>
+        join.MapPost("/accept", async (
+            string token,
+            ClaimsPrincipal user,
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             var hash = Hash(token);
             var invitation = await Valid(db)
@@ -122,6 +127,7 @@ public static class InvitationEndpoints
             });
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
+            await notifier.Changed(invitation.ProjectId);
 
             return Results.Ok(new JoinedResponse(invitation.ProjectId));
         });

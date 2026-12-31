@@ -1,4 +1,7 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Snap.Api.Data;
 using Snap.Api.Models;
 
 namespace Snap.Api.Tests;
@@ -44,6 +47,23 @@ public class BoardTests(SnapApi api)
         await client.CreateTask(projectId, "New");
 
         Assert.Equal("C B New", await Column(client, projectId, TaskItemStatus.Todo));
+    }
+
+    [Fact]
+    public async Task Moves_at_the_same_moment_keep_the_order_valid()
+    {
+        var (client, projectId, tasks) = await ProjectWithTasks("A", "B", "C", "D", "E", "F", "G", "H");
+
+        var responses = await Task.WhenAll(tasks.Select(t => client.MoveTask(t.Id, TaskItemStatus.Done, 0)));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.NoContent, r.StatusCode));
+        using var scope = api.Services.CreateScope();
+        var positions = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Tasks
+            .Where(t => t.ProjectId == projectId)
+            .Select(t => t.Position)
+            .Order()
+            .ToListAsync();
+        Assert.Equal(Enumerable.Range(0, 8), positions); // لا رقم مكرر ولا مفقود
     }
 
     [Theory]

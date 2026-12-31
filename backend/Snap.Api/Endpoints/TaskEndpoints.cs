@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Snap.Api.Data;
+using Snap.Api.Live;
 using Snap.Api.Models;
 
 namespace Snap.Api.Endpoints;
@@ -33,12 +35,15 @@ public static class TaskEndpoints
             int projectId,
             CreateTaskRequest request,
             ClaimsPrincipal user,
-            AppDbContext db) =>
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             if (await ProjectAccess.Deny(db, user, projectId, ProjectRole.Member) is { } denied)
             {
                 return denied;
             }
+
+            await using var transaction = await LockBoard(db, projectId);
 
             // المهمة الجديدة تنزل في آخر عمود Todo
             var lastPosition = await db.Tasks
@@ -54,6 +59,8 @@ public static class TaskEndpoints
             };
             db.Tasks.Add(task);
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            await notifier.Changed(projectId);
 
             return Results.Created(
                 $"/api/tasks/{task.Id}",
@@ -76,7 +83,8 @@ public static class TaskEndpoints
             int id,
             UpdateTaskRequest request,
             ClaimsPrincipal user,
-            AppDbContext db) =>
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
@@ -84,8 +92,20 @@ public static class TaskEndpoints
                 return denied;
             }
 
-            task.Title = request.Title.Trim();
-            await db.SaveChangesAsync();
+            // نعدّل فقط إن كان العنوان ما زال كما رآه المستخدم.
+            // الفحص والتعديل أمر SQL واحد، فلا يدخل بينهما تعديل آخر.
+            var title = request.Title.Trim();
+            var updated = await db.Tasks
+                .Where(t => t.Id == id && t.Title == request.OriginalTitle)
+                .ExecuteUpdateAsync(set => set.SetProperty(t => t.Title, title));
+            if (updated == 0)
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    detail: "Someone else changed this task. Check it, then save again.");
+            }
+
+            await notifier.Changed(task.ProjectId);
 
             return Results.NoContent();
         });
@@ -95,12 +115,22 @@ public static class TaskEndpoints
             int id,
             MoveTaskRequest request,
             ClaimsPrincipal user,
-            AppDbContext db) =>
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
                 return denied;
+            }
+
+            await using var transaction = await LockBoard(db, task.ProjectId);
+
+            // ربما تغيّرت المهمة أو حُذفت ونحن ننتظر دورنا
+            await db.Entry(task).ReloadAsync();
+            if (db.Entry(task).State == EntityState.Detached)
+            {
+                return Results.NotFound();
             }
 
             // مهام العمود المطلوب بترتيبها، دون المهمة التي ننقلها
@@ -120,11 +150,17 @@ public static class TaskEndpoints
 
             // كل التغييرات تُحفظ معًا أو لا يُحفظ منها شيء
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            await notifier.Changed(task.ProjectId);
 
             return Results.NoContent();
         });
 
-        tasks.MapDelete("/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
+        tasks.MapDelete("/{id:int}", async (
+            int id,
+            ClaimsPrincipal user,
+            AppDbContext db,
+            ProjectNotifier notifier) =>
         {
             var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
@@ -132,11 +168,26 @@ public static class TaskEndpoints
                 return denied;
             }
 
-            db.Tasks.Remove(task);
-            await db.SaveChangesAsync();
+            await using var transaction = await LockBoard(db, task.ProjectId);
+            await db.Tasks.Where(t => t.Id == id).ExecuteDeleteAsync();
+            await transaction.CommitAsync();
+            await notifier.Changed(task.ProjectId);
 
             return Results.NoContent();
         });
+    }
+
+    // نقلتان في اللحظة نفسها قد تعطيان مهمتين الرقم نفسه.
+    // لذلك نقفل صف المشروع: من يصل ثانيًا ينتظر حتى ينتهي الأول (CommitAsync).
+    private static async Task<IDbContextTransaction> LockBoard(AppDbContext db, int projectId)
+    {
+        var transaction = await db.Database.BeginTransactionAsync();
+        await db.Projects
+            .FromSql($"SELECT * FROM Projects WITH (UPDLOCK) WHERE Id = {projectId}")
+            .AsNoTracking()
+            .ToListAsync();
+
+        return transaction;
     }
 
     // ترجع المهمة إن كان دور المستخدم يسمح، وإلا ترجع رد الرفض

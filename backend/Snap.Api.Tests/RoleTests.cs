@@ -34,7 +34,7 @@ public class RoleTests(SnapApi api)
         var task = await owner.CreateTask(project.Id);
         var client = await api.JoinedClient(owner, project.Id, role);
 
-        var rename = await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New"));
+        var rename = await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New", task.Title));
         var move = await client.MoveTask(task.Id, TaskItemStatus.Done, 0);
         var delete = await client.DeleteAsync($"/api/tasks/{task.Id}");
 

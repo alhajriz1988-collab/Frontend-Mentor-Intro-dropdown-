@@ -8,7 +8,7 @@ interface TaskCardProps {
   task: Task;
   canEdit: boolean;
   locked: boolean;
-  onRename: (id: number, title: string) => Promise<void>;
+  onRename: (task: Task, title: string) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 
@@ -24,6 +24,7 @@ export default function TaskCard({
 }: TaskCardProps) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(task.title);
+  const [titleBefore, setTitleBefore] = useState(task.title);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const errorId = `task-${task.id}-error`;
@@ -57,6 +58,7 @@ export default function TaskCard({
 
   function startEditing() {
     setTitle(task.title);
+    setTitleBefore(task.title);
     setError("");
     setEditing(true);
   }
@@ -69,7 +71,7 @@ export default function TaskCard({
   function handleSave(event: FormEvent) {
     event.preventDefault();
     return run(async () => {
-      await onRename(task.id, title.trim());
+      await onRename(task, title.trim());
       setEditing(false); // لا نصل هنا إن فشل الحفظ
     });
   }
@@ -98,6 +100,12 @@ export default function TaskCard({
             autoFocus
             className="w-full border-b border-gray-500 aria-invalid:border-red-700"
           />
+          {task.title !== titleBefore ? (
+            <p role="status" className="text-base text-gray-500">
+              Someone changed this title to “<bdi>{task.title}</bdi>”. Saving
+              will replace it.
+            </p>
+          ) : null}
           <div className="flex gap-4 text-base">
             <button type="submit" disabled={busy}>
               {busy ? "Saving..." : "Save"}

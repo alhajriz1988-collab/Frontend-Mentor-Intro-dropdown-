@@ -1,3 +1,6 @@
+// الصفحات الموجودة فعلًا. العنصر الذي لا يحمل href صفحته لم تُبنَ بعد.
+export type AppPath = "/login" | "/register" | "/tasks";
+
 export type PictorialIcon =
   | "/icons/icon-checklist.png"
   | "/icons/icon-calendar.png"
@@ -7,10 +10,12 @@ export type PictorialIcon =
 export interface FeaturesDropdownItem {
   label: "Todo List" | "Calendar" | "Reminders" | "Planning";
   icon: PictorialIcon;
+  href?: AppPath;
 }
 
 export interface CompanyDropdownItem {
   label: "History" | "Our Team" | "Blog";
+  href?: AppPath;
 }
 
 export type DropdownItem = FeaturesDropdownItem | CompanyDropdownItem;
@@ -37,24 +42,28 @@ export type TopLevelLink =
       label: "Careers";
       group: "primary";
       treatment: "text";
+      href?: AppPath;
     }
   | {
       kind: "link";
       label: "About";
       group: "primary";
       treatment: "text";
+      href?: AppPath;
     }
   | {
       kind: "link";
       label: "Login";
       group: "account";
       treatment: "text";
+      href?: AppPath;
     }
   | {
       kind: "link";
       label: "Register";
       group: "account";
       treatment: "outline";
+      href?: AppPath;
     };
 
 export type NavEntry = FeaturesDropdown | CompanyDropdown | TopLevelLink;

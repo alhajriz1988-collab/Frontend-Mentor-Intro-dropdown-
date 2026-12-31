@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
 import { navigation } from "../../data/navigation";
 import type {
+  AppPath,
   DropdownItem,
   NavEntry,
   PictorialIcon,
@@ -91,14 +93,30 @@ export default function Navbar() {
     );
   }
 
+  // رابط إن كانت الصفحة موجودة، وإلا يبقى زرًا كما كان
+  function renderTarget(
+    href: AppPath | undefined,
+    className: string,
+    content: ReactNode,
+  ) {
+    return href ? (
+      <Link href={href} className={className}>
+        {content}
+      </Link>
+    ) : (
+      <button type="button" className={className}>
+        {content}
+      </button>
+    );
+  }
+
   function renderDropdownItem(item: DropdownItem) {
     const icon = "icon" in item ? item.icon : null;
 
-    return (
-      <button
-        type="button"
-        className="flex items-center gap-4 text-left font-medium whitespace-nowrap text-gray-500"
-      >
+    const className =
+      "flex items-center gap-4 text-left font-medium whitespace-nowrap text-gray-500";
+    const content = (
+      <>
         {icon ? (
           <Image
             src={icon}
@@ -111,8 +129,10 @@ export default function Navbar() {
           />
         ) : null}
         {item.label}
-      </button>
+      </>
     );
+
+    return renderTarget(item.href, className, content);
   }
 
   function renderDropdownPanel(
@@ -146,19 +166,14 @@ export default function Navbar() {
     entry: Extract<NavEntry, { kind: "link" }>,
     className = "",
   ) {
-    return (
-      <button
-        type="button"
-        className={[
-          entry.treatment === "outline" ? outlineClass : textClass,
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-      >
-        {entry.label}
-      </button>
-    );
+    const classes = [
+      entry.treatment === "outline" ? outlineClass : textClass,
+      className,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return renderTarget(entry.href, classes, entry.label);
   }
 
   return (

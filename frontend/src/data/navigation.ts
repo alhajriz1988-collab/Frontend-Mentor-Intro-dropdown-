@@ -8,7 +8,11 @@ export const navigation = {
       label: "Features",
       group: "primary",
       items: [
-        { label: "Todo List", icon: "/icons/icon-checklist.png" },
+        {
+          label: "Todo List",
+          icon: "/icons/icon-checklist.png",
+          href: "/tasks",
+        },
         { label: "Calendar", icon: "/icons/icon-calendar.png" },
         { label: "Reminders", icon: "/icons/icon-bell.png" },
         { label: "Planning", icon: "/icons/icon-clock.png" },
@@ -42,12 +46,14 @@ export const navigation = {
       label: "Login",
       group: "account",
       treatment: "text",
+      href: "/login",
     },
     {
       kind: "link",
       label: "Register",
       group: "account",
       treatment: "outline",
+      href: "/register",
     },
   ],
 } as const satisfies NavigationModel;

@@ -43,15 +43,13 @@ input,
 textarea,
 select {
   font: inherit;
-  color: inherit;
 }
 
 /*
   Learn More is the one control whose label is Gray 50 on a Gray 950
-  fill. The unlayered button color above beats layered text utilities,
-  and Tailwind hover utilities only apply inside @media (hover: hover).
-  This rule is more specific than the button color rule and uses a
-  plain :hover selector, so the outlined state wins without !important.
+  fill. Tailwind hover utilities only apply inside @media (hover: hover),
+  so this unlayered rule uses a plain :hover selector, and the outlined
+  state wins without !important.
 */
 button.learn-more {
   border: 1px solid transparent;

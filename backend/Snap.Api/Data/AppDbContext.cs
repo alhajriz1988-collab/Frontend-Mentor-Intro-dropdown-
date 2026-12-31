@@ -8,7 +8,8 @@ namespace Snap.Api.Data;
 // IdentityDbContext يضيف جداول المستخدمين إلى جداولنا.
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser>(options)
 {
-    // يمثل جدول Tasks
+    // كل DbSet يمثل جدولًا
+    public DbSet<Project> Projects => Set<Project>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -19,5 +20,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<TaskItem>()
             .Property(t => t.Title)
             .HasMaxLength(TaskItem.MaxTitleLength);
+
+        modelBuilder.Entity<Project>()
+            .Property(p => p.Name)
+            .HasMaxLength(Project.MaxNameLength);
     }
 }

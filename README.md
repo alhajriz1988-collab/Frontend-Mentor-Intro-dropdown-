@@ -9,7 +9,7 @@
 
 شغّل كل جزء في نافذة منفصلة، من جذر المستودع.
 
-الخلفية، على `http://localhost:5080/api/tasks`. تحتاج SQL Server يعمل على جهازك:
+الخلفية، على `http://localhost:5080`. تحتاج SQL Server يعمل على جهازك:
 
 ```powershell
 cd backend
@@ -28,4 +28,4 @@ npm install
 npm run dev
 ```
 
-أنشئ حسابًا من `http://localhost:3000/register`، ثم تفتح صفحة المهام `/tasks`. تحتاج الصفحتان الخلفية تعمل. لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.
+أنشئ حسابًا من `http://localhost:3000/register`، ثم تفتح صفحة المشاريع `/projects`. تحتاج الصفحتان الخلفية تعمل. لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.

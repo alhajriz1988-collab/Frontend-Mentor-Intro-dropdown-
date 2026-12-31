@@ -46,7 +46,7 @@ export default function AuthForm({ mode }: { mode: keyof typeof modes }) {
     setError(null);
     try {
       await text.submit(email, password);
-      router.replace("/tasks"); // يبقى الزر معطلًا إلى أن تفتح الصفحة
+      router.replace("/projects"); // يبقى الزر معطلًا إلى أن تفتح الصفحة
     } catch (error) {
       setError(
         error instanceof ApiError ? error : new ApiError(errorMessage(error)),

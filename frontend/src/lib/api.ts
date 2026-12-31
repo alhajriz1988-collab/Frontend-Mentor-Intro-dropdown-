@@ -53,7 +53,7 @@ async function readError(response: Response) {
   }
 
   if (response.status === 404) {
-    return new ApiError("This task no longer exists. Refresh the page.");
+    return new ApiError("This item no longer exists. Refresh the page.");
   }
 
   return new ApiError("Something went wrong. Please try again.");

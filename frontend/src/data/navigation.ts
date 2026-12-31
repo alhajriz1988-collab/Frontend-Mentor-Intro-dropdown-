@@ -11,7 +11,7 @@ export const navigation = {
         {
           label: "Todo List",
           icon: "/icons/icon-checklist.png",
-          href: "/tasks",
+          href: "/projects",
         },
         { label: "Calendar", icon: "/icons/icon-calendar.png" },
         { label: "Reminders", icon: "/icons/icon-bell.png" },

@@ -80,61 +80,7 @@ app.UseAuthentication(); // من أنت؟ يقرأ الـ cookie
 app.UseAuthorization(); // هل يُسمح لك؟
 
 app.MapAuthEndpoints();
-
-// كل عمليات المهام تتطلب تسجيل الدخول
-var tasks = app.MapGroup("/api/tasks").RequireAuthorization();
-
-// عرض كل المهام
-tasks.MapGet("", async (AppDbContext db) =>
-    await db.Tasks.OrderBy(t => t.Id).ToListAsync());
-
-// عرض مهمة واحدة
-tasks.MapGet("/{id:int}", async (int id, AppDbContext db) =>
-{
-    var task = await db.Tasks.FindAsync(id);
-
-    return task is null ? Results.NotFound() : Results.Ok(task);
-});
-
-// إضافة مهمة: قاعدة البيانات هي من يحدد الرقم عند الحفظ
-tasks.MapPost("", async (CreateTaskRequest request, AppDbContext db) =>
-{
-    var task = new TaskItem { Title = request.Title.Trim() };
-    db.Tasks.Add(task);
-    await db.SaveChangesAsync();
-
-    return Results.Created($"/api/tasks/{task.Id}", task);
-});
-
-// تعديل مهمة
-tasks.MapPut("/{id:int}", async (int id, UpdateTaskRequest request, AppDbContext db) =>
-{
-    var task = await db.Tasks.FindAsync(id);
-    if (task is null)
-    {
-        return Results.NotFound();
-    }
-
-    task.Title = request.Title.Trim();
-    task.IsDone = request.IsDone;
-    await db.SaveChangesAsync();
-
-    return Results.NoContent();
-});
-
-// حذف مهمة
-tasks.MapDelete("/{id:int}", async (int id, AppDbContext db) =>
-{
-    var task = await db.Tasks.FindAsync(id);
-    if (task is null)
-    {
-        return Results.NotFound();
-    }
-
-    db.Tasks.Remove(task);
-    await db.SaveChangesAsync();
-
-    return Results.NoContent();
-});
+app.MapProjectEndpoints();
+app.MapTaskEndpoints();
 
 app.Run();

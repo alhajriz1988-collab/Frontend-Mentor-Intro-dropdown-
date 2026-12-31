@@ -1,8 +1,13 @@
 import type { Task } from "../types/task";
 import { send } from "./api";
 
-export async function createTask(title: string): Promise<Task> {
-  const response = await send("/api/tasks", "POST", { title });
+export async function createTask(
+  projectId: number,
+  title: string,
+): Promise<Task> {
+  const response = await send(`/api/projects/${projectId}/tasks`, "POST", {
+    title,
+  });
   return response.json();
 }
 

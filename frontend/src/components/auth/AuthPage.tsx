@@ -11,7 +11,7 @@ interface AuthPageProps {
 export default async function AuthPage({ heading, mode }: AuthPageProps) {
   // من سجّل الدخول لا يحتاج هذه الصفحة
   if (await getUser()) {
-    redirect("/tasks");
+    redirect("/projects");
   }
 
   return (

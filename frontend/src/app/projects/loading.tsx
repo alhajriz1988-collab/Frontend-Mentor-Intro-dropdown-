@@ -1,9 +1,10 @@
-// يعرضه Next.js تلقائيًا إلى أن تنتهي page.tsx من جلب المهام
+// يعرضه Next.js تلقائيًا إلى أن تجلب page.tsx بياناتها
 export default function Loading() {
   return (
     <div role="status">
-      <span className="sr-only">Loading tasks...</span>
+      <span className="sr-only">Loading...</span>
       <div className="flex animate-pulse flex-col gap-3" aria-hidden="true">
+        <div className="mb-5 h-10 w-48 rounded-[10px] bg-gray-500/15" />
         <div className="mb-5 h-12 rounded-[10px] bg-gray-500/15" />
         <div className="h-[59px] rounded-[10px] bg-gray-500/15" />
         <div className="h-[59px] rounded-[10px] bg-gray-500/15" />

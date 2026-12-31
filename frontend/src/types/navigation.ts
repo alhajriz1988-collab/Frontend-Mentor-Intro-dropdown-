@@ -1,5 +1,5 @@
 // الصفحات الموجودة فعلًا. العنصر الذي لا يحمل href صفحته لم تُبنَ بعد.
-export type AppPath = "/login" | "/register" | "/tasks";
+export type AppPath = "/login" | "/register" | "/projects";
 
 export type PictorialIcon =
   | "/icons/icon-checklist.png"

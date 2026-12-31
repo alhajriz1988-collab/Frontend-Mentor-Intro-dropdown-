@@ -10,4 +10,8 @@ public class TaskItem
     public int Id { get; set; }
     public string Title { get; set; } = "";
     public bool IsDone { get; set; }
+
+    // كل مهمة تتبع مشروعًا واحدًا
+    public int ProjectId { get; set; }
+    public Project Project { get; set; } = null!;
 }

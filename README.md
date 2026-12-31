@@ -28,4 +28,4 @@ npm install
 npm run dev
 ```
 
-الواجهة لا تتصل بالخلفية بعد. الربط في الخطوة 4.
+صفحة المهام على `http://localhost:3000/tasks`، وتحتاج الخلفية تعمل. لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.

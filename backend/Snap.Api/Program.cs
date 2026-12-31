@@ -82,5 +82,7 @@ app.UseAuthorization(); // هل يُسمح لك؟
 app.MapAuthEndpoints();
 app.MapProjectEndpoints();
 app.MapTaskEndpoints();
+app.MapMemberEndpoints();
+app.MapInvitationEndpoints();
 
 app.Run();

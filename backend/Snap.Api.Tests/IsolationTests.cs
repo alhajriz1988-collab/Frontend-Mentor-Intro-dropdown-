@@ -19,6 +19,12 @@ public class IsolationTests(SnapApi api)
         { "PUT", "/api/tasks/{task}" },
         { "PUT", "/api/tasks/{task}/position" },
         { "DELETE", "/api/tasks/{task}" },
+        { "GET", "/api/projects/{project}/members" },
+        { "PUT", "/api/projects/{project}/members/{member}" },
+        { "DELETE", "/api/projects/{project}/members/{member}" },
+        { "GET", "/api/projects/{project}/invitations" },
+        { "POST", "/api/projects/{project}/invitations" },
+        { "DELETE", "/api/projects/{project}/invitations/{invitation}" },
     };
 
     [Theory]
@@ -28,19 +34,23 @@ public class IsolationTests(SnapApi api)
         var owner = await api.LoggedInClient();
         var project = await owner.CreateProject();
         var task = await owner.CreateTask(project.Id);
+        var ownerId = (await owner.GetMembers(project.Id)).Single().UserId;
+        var invitation = await owner.Invite(project.Id, ProjectRole.Viewer);
         var stranger = await api.LoggedInClient();
 
-        var response = await stranger.SendAsync(BuildRequest(method, path, project.Id, task.Id));
+        var response = await stranger.SendAsync(
+            BuildRequest(method, path, project.Id, task.Id, ownerId, invitation.Id));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal([task], await owner.GetTasks(project.Id));
+        Assert.Single(await owner.GetMembers(project.Id));
     }
 
     [Theory]
     [MemberData(nameof(Endpoints))]
     public async Task A_visitor_must_log_in_first(string method, string path)
     {
-        var response = await api.CreateClient().SendAsync(BuildRequest(method, path, 1, 1));
+        var response = await api.CreateClient().SendAsync(BuildRequest(method, path, 1, 1, "x", 1));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -55,14 +65,24 @@ public class IsolationTests(SnapApi api)
         Assert.Empty(await stranger.GetProjects());
     }
 
-    private static HttpRequestMessage BuildRequest(string method, string path, int projectId, int taskId)
+    private static HttpRequestMessage BuildRequest(
+        string method,
+        string path,
+        int projectId,
+        int taskId,
+        string memberId,
+        int invitationId)
     {
-        var url = path.Replace("{project}", $"{projectId}").Replace("{task}", $"{taskId}");
+        var url = path
+            .Replace("{project}", $"{projectId}")
+            .Replace("{task}", $"{taskId}")
+            .Replace("{member}", memberId)
+            .Replace("{invitation}", $"{invitationId}");
         var request = new HttpRequestMessage(new HttpMethod(method), url);
         if (method is "POST" or "PUT")
         {
             // محتوى صحيح، حتى يكون سبب الرفض هو الملكية لا التحقق من المدخلات
-            request.Content = JsonContent.Create(new { Title = "Hacked", Status = "Done", Index = 0 });
+            request.Content = JsonContent.Create(new { Title = "Hacked", Status = "Done", Index = 0, Role = "Member" });
         }
 
         return request;

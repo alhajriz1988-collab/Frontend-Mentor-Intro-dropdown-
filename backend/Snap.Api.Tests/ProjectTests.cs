@@ -18,7 +18,7 @@ public class ProjectTests(SnapApi api)
 
         var projects = await client.GetProjects();
 
-        Assert.Equal([new ProjectResponse(project.Id, "Website", TaskCount: 2, DoneCount: 1)], projects);
+        Assert.Equal([new ProjectResponse(project.Id, "Website", TaskCount: 2, DoneCount: 1, ProjectRole.Owner)], projects);
     }
 
     [Theory]

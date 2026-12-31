@@ -10,6 +10,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 {
     // كل DbSet يمثل جدولًا
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+    public DbSet<Invitation> Invitations => Set<Invitation>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -30,5 +32,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<Project>()
             .Property(p => p.Name)
             .HasMaxLength(Project.MaxNameLength);
+
+        modelBuilder.Entity<ProjectMember>(member =>
+        {
+            // المفتاح عمودان معًا: لا يتكرر المستخدم في المشروع نفسه.
+            // IsClustered(false) لأن المفتاح أطول من حد SQL Server للنوع الافتراضي.
+            member.HasKey(m => new { m.ProjectId, m.UserId }).IsClustered(false);
+            member.Property(m => m.Role).HasConversion<string>().HasMaxLength(20);
+        });
+
+        modelBuilder.Entity<Invitation>(invitation =>
+        {
+            invitation.Property(i => i.TokenHash).HasMaxLength(64);
+            invitation.HasIndex(i => i.TokenHash).IsUnique();
+            invitation.Property(i => i.Role).HasConversion<string>().HasMaxLength(20);
+        });
     }
 }

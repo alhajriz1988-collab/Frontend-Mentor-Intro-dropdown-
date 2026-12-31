@@ -14,9 +14,9 @@ public static class TaskEndpoints
 
         projectTasks.MapGet("", async (int projectId, ClaimsPrincipal user, AppDbContext db) =>
         {
-            if (!await OwnsProject(db, user, projectId))
+            if (await ProjectAccess.Deny(db, user, projectId, ProjectRole.Viewer) is { } denied)
             {
-                return Results.NotFound();
+                return denied;
             }
 
             var tasks = await db.Tasks
@@ -35,9 +35,9 @@ public static class TaskEndpoints
             ClaimsPrincipal user,
             AppDbContext db) =>
         {
-            if (!await OwnsProject(db, user, projectId))
+            if (await ProjectAccess.Deny(db, user, projectId, ProjectRole.Member) is { } denied)
             {
-                return Results.NotFound();
+                return denied;
             }
 
             // المهمة الجديدة تنزل في آخر عمود Todo
@@ -65,10 +65,10 @@ public static class TaskEndpoints
 
         tasks.MapGet("/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            var task = await FindMyTask(db, user, id);
+            var (task, denied) = await FindTask(db, user, id, ProjectRole.Viewer);
 
             return task is null
-                ? Results.NotFound()
+                ? denied
                 : Results.Ok(new TaskResponse(task.Id, task.Title, task.Status));
         });
 
@@ -78,10 +78,10 @@ public static class TaskEndpoints
             ClaimsPrincipal user,
             AppDbContext db) =>
         {
-            var task = await FindMyTask(db, user, id);
+            var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
-                return Results.NotFound();
+                return denied;
             }
 
             task.Title = request.Title.Trim();
@@ -97,10 +97,10 @@ public static class TaskEndpoints
             ClaimsPrincipal user,
             AppDbContext db) =>
         {
-            var task = await FindMyTask(db, user, id);
+            var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
-                return Results.NotFound();
+                return denied;
             }
 
             // مهام العمود المطلوب بترتيبها، دون المهمة التي ننقلها
@@ -126,10 +126,10 @@ public static class TaskEndpoints
 
         tasks.MapDelete("/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            var task = await FindMyTask(db, user, id);
+            var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
-                return Results.NotFound();
+                return denied;
             }
 
             db.Tasks.Remove(task);
@@ -139,14 +139,21 @@ public static class TaskEndpoints
         });
     }
 
-    private static Task<bool> OwnsProject(AppDbContext db, ClaimsPrincipal user, int projectId) =>
-        ProjectEndpoints.MyProjects(db, user).AnyAsync(p => p.Id == projectId);
-
-    // المهمة لا تحمل صاحبها مباشرة، فنصل إليه عبر مشروعها
-    private static Task<TaskItem?> FindMyTask(AppDbContext db, ClaimsPrincipal user, int id)
+    // ترجع المهمة إن كان دور المستخدم يسمح، وإلا ترجع رد الرفض
+    private static async Task<(TaskItem? Task, IResult? Denied)> FindTask(
+        AppDbContext db,
+        ClaimsPrincipal user,
+        int id,
+        ProjectRole required)
     {
-        var userId = user.GetId();
+        var task = await db.Tasks.FindAsync(id);
+        if (task is null)
+        {
+            return (null, Results.NotFound());
+        }
 
-        return db.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.Project.OwnerId == userId);
+        var denied = await ProjectAccess.Deny(db, user, task.ProjectId, required);
+
+        return denied is null ? (task, null) : (null, denied);
     }
 }

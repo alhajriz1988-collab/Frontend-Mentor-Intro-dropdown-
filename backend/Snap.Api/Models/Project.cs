@@ -7,9 +7,8 @@ public class Project
     public int Id { get; set; }
     public string Name { get; set; } = "";
 
-    // صاحب المشروع. OwnerId هو العمود، و Owner يوصلنا إلى بيانات المستخدم.
-    public string OwnerId { get; set; } = "";
-    public AppUser Owner { get; set; } = null!;
+    // أعضاء المشروع، ومنهم مالكه (ProjectRole.Owner)
+    public List<ProjectMember> Members { get; set; } = [];
 
     // المشروع الواحد يحوي عدة مهام
     public List<TaskItem> Tasks { get; set; } = [];

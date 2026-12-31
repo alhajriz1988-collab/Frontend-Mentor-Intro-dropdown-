@@ -31,6 +31,22 @@ public static class ApiCalls
         int index) =>
         client.PutAsJsonAsync($"/api/tasks/{taskId}/position", new MoveTaskRequest(status, index));
 
+    public static async Task<NewInvitationResponse> Invite(this HttpClient owner, int projectId, ProjectRole role)
+    {
+        var response = await owner.PostAsJsonAsync(
+            $"/api/projects/{projectId}/invitations",
+            new InviteRequest(role));
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<NewInvitationResponse>())!;
+    }
+
+    public static Task<HttpResponseMessage> Accept(this HttpClient client, string token) =>
+        client.PostAsync($"/api/invitations/{token}/accept", null);
+
+    public static async Task<List<MemberResponse>> GetMembers(this HttpClient client, int projectId) =>
+        (await client.GetFromJsonAsync<List<MemberResponse>>($"/api/projects/{projectId}/members"))!;
+
     public static async Task<List<ProjectResponse>> GetProjects(this HttpClient client) =>
         (await client.GetFromJsonAsync<List<ProjectResponse>>("/api/projects"))!;
 

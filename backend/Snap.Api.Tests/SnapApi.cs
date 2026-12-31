@@ -61,6 +61,16 @@ public class SnapApi : WebApplicationFactory<Program>, IAsyncLifetime
         return client;
     }
 
+    // مستخدم جديد انضم إلى المشروع بهذا الدور
+    public async Task<HttpClient> JoinedClient(HttpClient owner, int projectId, ProjectRole role)
+    {
+        var client = await LoggedInClient();
+        var invitation = await owner.Invite(projectId, role);
+        (await client.Accept(invitation.Token)).EnsureSuccessStatusCode();
+
+        return client;
+    }
+
     // بريد مختلف كل مرة، حتى لا تتداخل الاختبارات
     public static string NewEmail() => $"{Guid.NewGuid():N}@example.com";
 

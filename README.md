@@ -89,3 +89,5 @@ dotnet ef migrations add NAME --project Snap.Data --startup-project Snap.Api
 1. **HTTPS**، بخادم أمامي مثل Caddy. الـ cookie لا يعمل دونه إلا على `localhost`.
 2. مستخدم لقاعدة البيانات بصلاحيات محدودة بدل `sa`.
 3. نسخ احتياطي للقاعدة.
+
+لنشر الواجهة وحدها على Vercel، اضبط **Root Directory** على `frontend`. التفاصيل في [README الواجهة](frontend/README.md).

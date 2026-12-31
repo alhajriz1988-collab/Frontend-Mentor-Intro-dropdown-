@@ -1,34 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# واجهة Snap
 
-## Getting Started
+واجهة التطبيق بـ Next.js (App Router) و React و Tailwind. طريقة التشغيل في [README الرئيسي](../README.md).
 
-First, run the development server:
+## المجلدات
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+| المجلد | ما فيه |
+|---|---|
+| `src/app` | الصفحات، وكل مجلد جزء من العنوان |
+| `src/components` | أجزاء الصفحات، مقسمة حسب الموضوع |
+| `src/lib` | الطلبات إلى الـ API والحسابات |
+| `src/types` | أشكال البيانات، مطابقة لردود الـ API |
+| `design` | صور التصميم الأصلي لصفحة الهبوط |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## الأوامر
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `npm run dev`: التشغيل للتطوير
+- `npm run lint`: فحص الكود
+- `npm run build`: بناء نسخة النشر
 
-## Learn More
+## الاتصال بالـ API
 
-To learn more about Next.js, take a look at the following resources:
+المتصفح يرسل طلباته إلى `/api`، و `next.config.ts` يمررها إلى الـ API في .NET. عنوانه `http://localhost:5080`، ويمكن تغييره بالمتغير `API_URL`، ويلزم إعادة البناء بعد تغييره.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## النشر على Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+اضبط **Root Directory** على `frontend`. بدون `API_URL` تعمل صفحة الهبوط فقط، أما الدخول والمشاريع فتحتاج الـ API منشورًا على خادم.

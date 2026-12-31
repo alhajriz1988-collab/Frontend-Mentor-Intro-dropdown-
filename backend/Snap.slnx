@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Snap.Api.Tests/Snap.Api.Tests.csproj" />
+  <Project Path="Snap.Api/Snap.Api.csproj" />
+</Solution>

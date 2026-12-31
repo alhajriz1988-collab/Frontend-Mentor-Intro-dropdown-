@@ -1,0 +1,69 @@
+using System.Net;
+using System.Net.Http.Json;
+using Snap.Api.Models;
+
+namespace Snap.Api.Tests;
+
+// أهم اختبارات المشروع: لا أحد يصل إلى بيانات غيره.
+// أضف سطرًا إلى Endpoints مع كل عملية جديدة على المشاريع أو المهام.
+[Collection("api")]
+public class IsolationTests(SnapApi api)
+{
+    public static TheoryData<string, string> Endpoints => new()
+    {
+        { "GET", "/api/projects/{project}" },
+        { "DELETE", "/api/projects/{project}" },
+        { "GET", "/api/projects/{project}/tasks" },
+        { "POST", "/api/projects/{project}/tasks" },
+        { "GET", "/api/tasks/{task}" },
+        { "PUT", "/api/tasks/{task}" },
+        { "DELETE", "/api/tasks/{task}" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Endpoints))]
+    public async Task Another_user_gets_not_found_and_changes_nothing(string method, string path)
+    {
+        var owner = await api.LoggedInClient();
+        var project = await owner.CreateProject();
+        var task = await owner.CreateTask(project.Id);
+        var stranger = await api.LoggedInClient();
+
+        var response = await stranger.SendAsync(BuildRequest(method, path, project.Id, task.Id));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal([task], await owner.GetTasks(project.Id));
+    }
+
+    [Theory]
+    [MemberData(nameof(Endpoints))]
+    public async Task A_visitor_must_log_in_first(string method, string path)
+    {
+        var response = await api.CreateClient().SendAsync(BuildRequest(method, path, 1, 1));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_project_list_shows_only_my_projects()
+    {
+        var owner = await api.LoggedInClient();
+        await owner.CreateProject();
+        var stranger = await api.LoggedInClient();
+
+        Assert.Empty(await stranger.GetProjects());
+    }
+
+    private static HttpRequestMessage BuildRequest(string method, string path, int projectId, int taskId)
+    {
+        var url = path.Replace("{project}", $"{projectId}").Replace("{task}", $"{taskId}");
+        var request = new HttpRequestMessage(new HttpMethod(method), url);
+        if (method is "POST" or "PUT")
+        {
+            // محتوى صحيح، حتى يكون سبب الرفض هو الملكية لا التحقق من المدخلات
+            request.Content = JsonContent.Create(new UpdateTaskRequest("Hacked", IsDone: true));
+        }
+
+        return request;
+    }
+}

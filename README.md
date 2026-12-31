@@ -29,3 +29,14 @@ npm run dev
 ```
 
 أنشئ حسابًا من `http://localhost:3000/register`، ثم تفتح صفحة المشاريع `/projects`. تحتاج الصفحتان الخلفية تعمل. لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.
+
+## الاختبارات
+
+أوقف الـ API أولًا، ثم:
+
+```powershell
+cd backend
+dotnet test
+```
+
+تحتاج SQL Server، وتستخدم قاعدة منفصلة اسمها `SnapTests` تُنشأ وتُحذف تلقائيًا.

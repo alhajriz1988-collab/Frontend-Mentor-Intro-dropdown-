@@ -1,0 +1,32 @@
+using System.Net.Http.Json;
+using Snap.Api.Models;
+
+namespace Snap.Api.Tests;
+
+// اختصارات للطلبات التي تتكرر في الاختبارات
+public static class ApiCalls
+{
+    public static async Task<ProjectResponse> CreateProject(this HttpClient client, string name = "Website")
+    {
+        var response = await client.PostAsJsonAsync("/api/projects", new CreateProjectRequest(name));
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<ProjectResponse>())!;
+    }
+
+    public static async Task<TaskResponse> CreateTask(this HttpClient client, int projectId, string title = "Buy domain")
+    {
+        var response = await client.PostAsJsonAsync(
+            $"/api/projects/{projectId}/tasks",
+            new CreateTaskRequest(title));
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<TaskResponse>())!;
+    }
+
+    public static async Task<List<ProjectResponse>> GetProjects(this HttpClient client) =>
+        (await client.GetFromJsonAsync<List<ProjectResponse>>("/api/projects"))!;
+
+    public static async Task<List<TaskResponse>> GetTasks(this HttpClient client, int projectId) =>
+        (await client.GetFromJsonAsync<List<TaskResponse>>($"/api/projects/{projectId}/tasks"))!;
+}

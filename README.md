@@ -1,34 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Snap
 
-## Getting Started
+تطبيق إدارة مشاريع للفرق، قيد البناء خطوة بخطوة. الخطوات في [docs/ROADMAP.md](docs/ROADMAP.md).
 
-First, run the development server:
+- `frontend`: واجهة Next.js
+- `backend/Snap.Api`: واجهة برمجية بـ ASP.NET Core (‏.NET 10)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## التشغيل
+
+شغّل كل جزء في نافذة منفصلة، من جذر المستودع.
+
+الخلفية، على `http://localhost:5080/api/tasks`:
+
+```powershell
+dotnet run --project backend/Snap.Api
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+الواجهة، على `http://localhost:3000`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+cd frontend
+npm install
+npm run dev
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+الواجهة لا تتصل بالخلفية بعد. الربط في الخطوة 4.

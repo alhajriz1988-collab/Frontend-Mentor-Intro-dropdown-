@@ -16,9 +16,6 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
 
-# هنا مفاتيح تشفير الـ cookie. يحفظها compose.yaml في volume، وإلا خرج الجميع مع كل تحديث.
-RUN install -d -o $APP_UID /home/app/.aspnet/DataProtection-Keys
-
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Snap.Api.dll"]

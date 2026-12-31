@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Snap.Api.Models;
+using Snap.Data;
 
 namespace Snap.Api.Tests;
 
@@ -89,6 +92,17 @@ public class AuthTests(SnapApi api)
 
         var response = await client.GetAsync("/api/auth/me");
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // لو حُفظت على قرص الخادم لخرج الجميع كلما أُعيد تشغيله في مكان آخر
+    [Fact]
+    public async Task Cookie_keys_are_stored_in_the_database()
+    {
+        await api.LoggedInClient();
+
+        using var scope = api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.True(await db.DataProtectionKeys.AnyAsync());
     }
 
     [Theory]

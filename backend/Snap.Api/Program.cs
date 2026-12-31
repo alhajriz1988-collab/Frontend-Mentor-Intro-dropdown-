@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Snap.Api.Endpoints;
@@ -36,6 +37,11 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
     .AddEntityFrameworkStores<AppDbContext>();
+
+// مفاتيح تشفير الـ cookie. نحفظها في القاعدة، وإلا قد تضيع كلما توقف الـ API فيخرج الجميع.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Snap")
+    .PersistKeysToDbContext<AppDbContext>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

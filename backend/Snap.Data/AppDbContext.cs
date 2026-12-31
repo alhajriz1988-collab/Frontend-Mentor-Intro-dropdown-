@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Snap.Domain;
@@ -6,7 +7,8 @@ namespace Snap.Data;
 
 // حلقة الوصل بين الكود وقاعدة البيانات.
 // IdentityDbContext يضيف جداول المستخدمين إلى جداولنا.
-public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser>(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<AppUser>(options), IDataProtectionKeyContext
 {
     // كل DbSet يمثل جدولًا
     public DbSet<Project> Projects => Set<Project>();
@@ -15,6 +17,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<TaskActivity> TaskActivities => Set<TaskActivity>();
+
+    // مفاتيح تشفير الـ cookie، ويديرها ASP.NET Core وحده
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

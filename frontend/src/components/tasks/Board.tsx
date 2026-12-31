@@ -36,6 +36,7 @@ import { cardClass } from "./TaskCard";
 interface BoardProps {
   projectId: number;
   initialTasks: Task[];
+  canEdit: boolean;
 }
 
 // بالفأرة: ما تحت المؤشر. بلوحة المفاتيح لا يوجد مؤشر، فنأخذ الأقرب.
@@ -44,7 +45,12 @@ const detectCollision: CollisionDetection = (args) => {
   return underPointer.length > 0 ? underPointer : closestCorners(args);
 };
 
-export default function Board({ projectId, initialTasks }: BoardProps) {
+// canEdit يخفي الأدوات فقط. المنع الفعلي في الـ API.
+export default function Board({
+  projectId,
+  initialTasks,
+  canEdit,
+}: BoardProps) {
   const router = useRouter();
   const dndId = useId();
   const [tasks, setTasks] = useState(initialTasks);
@@ -189,13 +195,17 @@ export default function Board({ projectId, initialTasks }: BoardProps) {
 
   return (
     <>
-      <div className="max-w-2xl">
-        <AddForm
-          label="New task title"
-          placeholder="What needs to be done?"
-          onAdd={handleAdd}
-        />
-      </div>
+      {canEdit ? (
+        <div className="max-w-2xl">
+          <AddForm
+            label="New task title"
+            placeholder="What needs to be done?"
+            onAdd={handleAdd}
+          />
+        </div>
+      ) : (
+        <p className="text-gray-500">You can view this project only.</p>
+      )}
 
       {error ? (
         <p role="alert" className="mt-4 text-base text-red-700">
@@ -220,6 +230,7 @@ export default function Board({ projectId, initialTasks }: BoardProps) {
               status={status}
               label={label}
               tasks={columnTasks(tasks, status)}
+              canEdit={canEdit}
               locked={saving}
               onRename={handleRename}
               onDelete={handleDelete}

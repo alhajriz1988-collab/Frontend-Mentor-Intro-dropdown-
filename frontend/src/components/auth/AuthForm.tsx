@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { ApiError } from "../../lib/api";
 import { login, register } from "../../lib/auth";
 import { errorMessage } from "../../lib/errorMessage";
+import { defaultPage } from "../../lib/safeNext";
 import TextField from "./TextField";
 
 // الصفحتان متشابهتان، والفروق كلها هنا
@@ -32,7 +33,12 @@ const modes = {
   },
 } as const;
 
-export default function AuthForm({ mode }: { mode: keyof typeof modes }) {
+interface AuthFormProps {
+  mode: keyof typeof modes;
+  next: string; // الصفحة التي نذهب إليها بعد الدخول
+}
+
+export default function AuthForm({ mode, next }: AuthFormProps) {
   const text = modes[mode];
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -46,7 +52,7 @@ export default function AuthForm({ mode }: { mode: keyof typeof modes }) {
     setError(null);
     try {
       await text.submit(email, password);
-      router.replace("/projects"); // يبقى الزر معطلًا إلى أن تفتح الصفحة
+      router.replace(next); // يبقى الزر معطلًا إلى أن تفتح الصفحة
     } catch (error) {
       setError(
         error instanceof ApiError ? error : new ApiError(errorMessage(error)),
@@ -99,7 +105,12 @@ export default function AuthForm({ mode }: { mode: keyof typeof modes }) {
       </form>
       <p className="mt-6 text-base text-gray-500">
         {text.question}{" "}
-        <Link href={text.otherHref} className="text-gray-950 underline">
+        <Link
+          href={{
+            pathname: text.otherHref,
+            query: next === defaultPage ? {} : { next }, // لا نضيع رابط الدعوة
+          }}
+          className="text-gray-950 underline">
           {text.otherLabel}
         </Link>
       </p>

@@ -45,10 +45,19 @@ export default async function ProjectPage({
       <Link href="/projects" className="text-base text-gray-500 underline">
         All projects
       </Link>
-      <h1 dir="auto" className="mt-3 mb-8 text-4xl font-bold wrap-anywhere">
-        {project.name}
-      </h1>
-      <Board projectId={project.id} initialTasks={tasks} />
+      <div className="mt-3 mb-8 flex flex-wrap items-baseline justify-between gap-4">
+        <h1 dir="auto" className="min-w-0 text-4xl font-bold wrap-anywhere">
+          {project.name}
+        </h1>
+        <Link href={`/projects/${project.id}/members`} className="underline">
+          Members
+        </Link>
+      </div>
+      <Board
+        projectId={project.id}
+        initialTasks={tasks}
+        canEdit={project.role !== "Viewer"}
+      />
     </>
   );
 }

@@ -11,6 +11,7 @@ interface BoardColumnProps {
   status: TaskStatus;
   label: string;
   tasks: Task[];
+  canEdit: boolean;
   locked: boolean;
   onRename: (id: number, title: string) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
@@ -20,6 +21,7 @@ export default function BoardColumn({
   status,
   label,
   tasks,
+  canEdit,
   locked,
   onRename,
   onDelete,
@@ -44,6 +46,7 @@ export default function BoardColumn({
             <TaskCard
               key={task.id}
               task={task}
+              canEdit={canEdit}
               locked={locked}
               onRename={onRename}
               onDelete={onDelete}

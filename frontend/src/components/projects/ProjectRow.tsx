@@ -42,14 +42,20 @@ export default function ProjectRow({ project, onDelete }: ProjectRowProps) {
             ? "No tasks"
             : `${project.doneCount} of ${project.taskCount} done`}
         </span>
-        <button
-          type="button"
-          aria-label={`Delete ${project.name}`}
-          disabled={busy}
-          onClick={handleDelete}
-        >
-          Delete
-        </button>
+        {project.role === "Owner" ? (
+          <button
+            type="button"
+            aria-label={`Delete ${project.name}`}
+            disabled={busy}
+            onClick={handleDelete}
+          >
+            Delete
+          </button>
+        ) : (
+          <span className="shrink-0 text-base text-gray-500">
+            {project.role}
+          </span>
+        )}
       </div>
       {error ? (
         <p role="alert" className="mt-3 text-base text-red-700">

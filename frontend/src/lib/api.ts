@@ -52,6 +52,10 @@ async function readError(response: Response) {
     );
   }
 
+  if (response.status === 403) {
+    return new ApiError(problem?.detail ?? "You are not allowed to do this.");
+  }
+
   if (response.status === 404) {
     return new ApiError("This item no longer exists. Refresh the page.");
   }

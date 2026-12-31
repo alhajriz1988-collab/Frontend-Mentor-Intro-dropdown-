@@ -6,6 +6,7 @@ import type { Task } from "../../types/task";
 
 interface TaskCardProps {
   task: Task;
+  canEdit: boolean;
   locked: boolean;
   onRename: (id: number, title: string) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
@@ -16,6 +17,7 @@ export const cardClass =
 
 export default function TaskCard({
   task,
+  canEdit,
   locked,
   onRename,
   onDelete,
@@ -36,8 +38,8 @@ export default function TaskCard({
     isDragging,
   } = useSortable({
     id: task.id,
-    // لا سحب أثناء الكتابة أو الحفظ
-    disabled: { draggable: editing || busy || locked },
+    // لا سحب لمن يشاهد فقط، ولا أثناء الكتابة أو الحفظ
+    disabled: { draggable: !canEdit || editing || busy || locked },
   });
 
   // ينفذ العملية ويعرض خطأها داخل هذه البطاقة فقط
@@ -78,7 +80,7 @@ export default function TaskCard({
       ref={setNodeRef}
       {...listeners}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`${cardClass} ${isDragging ? "opacity-40" : ""} ${editing ? "" : "cursor-grab touch-manipulation select-none"}`}
+      className={`${cardClass} ${isDragging ? "opacity-40" : ""} ${editing || !canEdit ? "" : "cursor-grab touch-manipulation select-none"}`}
     >
       {editing ? (
         <form onSubmit={handleSave} className="flex flex-col gap-3">
@@ -108,34 +110,36 @@ export default function TaskCard({
       ) : (
         <div className={busy ? "opacity-60" : ""}>
           <p dir="auto">{task.title}</p>
-          <div className="mt-3 flex gap-4 text-base text-gray-500">
-            {/* لمستخدمي لوحة المفاتيح: مسافة للالتقاط، ثم الأسهم، ثم مسافة للإفلات */}
-            <button
-              type="button"
-              ref={setActivatorNodeRef}
-              {...attributes}
-              aria-label={`Move ${task.title}`}
-              className="mr-auto cursor-grab"
-            >
-              Move
-            </button>
-            <button
-              type="button"
-              aria-label={`Edit ${task.title}`}
-              disabled={busy}
-              onClick={startEditing}
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              aria-label={`Delete ${task.title}`}
-              disabled={busy}
-              onClick={() => run(() => onDelete(task.id))}
-            >
-              Delete
-            </button>
-          </div>
+          {canEdit ? (
+            <div className="mt-3 flex gap-4 text-base text-gray-500">
+              {/* لمستخدمي لوحة المفاتيح: مسافة للالتقاط، ثم الأسهم، ثم مسافة للإفلات */}
+              <button
+                type="button"
+                ref={setActivatorNodeRef}
+                {...attributes}
+                aria-label={`Move ${task.title}`}
+                className="mr-auto cursor-grab"
+              >
+                Move
+              </button>
+              <button
+                type="button"
+                aria-label={`Edit ${task.title}`}
+                disabled={busy}
+                onClick={startEditing}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${task.title}`}
+                disabled={busy}
+                onClick={() => run(() => onDelete(task.id))}
+              >
+                Delete
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
 

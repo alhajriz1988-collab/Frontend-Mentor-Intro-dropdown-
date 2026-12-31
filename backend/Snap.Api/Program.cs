@@ -88,6 +88,7 @@ app.MapAuthEndpoints();
 app.MapProjectEndpoints();
 app.MapTaskEndpoints();
 app.MapCommentEndpoints();
+app.MapReportEndpoints();
 app.MapMemberEndpoints();
 app.MapInvitationEndpoints();
 app.MapHub<ProjectHub>("/api/hub");

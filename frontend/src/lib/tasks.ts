@@ -27,3 +27,7 @@ export async function moveTask(id: number, status: TaskStatus, index: number) {
 export async function deleteTask(id: number) {
   await send(`/api/tasks/${id}`, "DELETE");
 }
+
+export async function setDueDate(id: number, dueDate: string | null) {
+  await send(`/api/tasks/${id}/due-date`, "PUT", { dueDate });
+}

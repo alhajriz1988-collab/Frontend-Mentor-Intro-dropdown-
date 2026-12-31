@@ -50,7 +50,7 @@ public class CommentTests(SnapApi api)
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         var details = await viewer.GetTask(task.Id);
-        Assert.False(details.CanComment);
+        Assert.False(details.CanEdit);
         Assert.False(details.Comments.Single().CanDelete);
     }
 

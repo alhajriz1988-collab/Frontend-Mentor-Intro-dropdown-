@@ -31,6 +31,9 @@ public static class ApiCalls
         int index) =>
         client.PutAsJsonAsync($"/api/tasks/{taskId}/position", new MoveTaskRequest(status, index));
 
+    public static Task<HttpResponseMessage> SetDueDate(this HttpClient client, int taskId, DateOnly? dueDate) =>
+        client.PutAsJsonAsync($"/api/tasks/{taskId}/due-date", new SetDueDateRequest(dueDate));
+
     public static Task<HttpResponseMessage> AddComment(this HttpClient client, int taskId, string body) =>
         client.PostAsJsonAsync($"/api/tasks/{taskId}/comments", new CreateCommentRequest(body));
 

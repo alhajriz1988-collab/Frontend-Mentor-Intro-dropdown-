@@ -9,6 +9,7 @@ public enum ActivityType
     Created,
     Renamed,
     Moved,
+    DueDateChanged,
 }
 
 // سطر في سجل المهمة: من فعل ماذا ومتى. نضيف سطورًا فقط، ولا نعدّلها أبدًا.
@@ -17,7 +18,8 @@ public class TaskActivity
     public int Id { get; set; }
     public ActivityType Type { get; set; }
 
-    // العنوان قبل التعديل وبعده، أو العمود قبل النقل وبعده. فارغة عند الإنشاء.
+    // القيمة قبل التغيير وبعده: العنوان، أو العمود، أو الموعد.
+    // فارغتان عند الإنشاء، وإحداهما فارغة عند إضافة موعد أو إزالته.
     public string? OldValue { get; set; }
     public string? NewValue { get; set; }
 

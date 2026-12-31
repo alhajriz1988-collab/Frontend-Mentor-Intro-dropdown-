@@ -5,9 +5,10 @@ export interface TaskDetails {
   id: number;
   title: string;
   status: TaskStatus;
+  dueDate: string | null;
   projectId: number;
   projectName: string;
-  canComment: boolean;
+  canEdit: boolean;
   comments: Comment[];
   activity: Activity[];
 }
@@ -32,4 +33,9 @@ export type Activity = ActivityBase &
     | { type: "Created" }
     | { type: "Renamed"; oldValue: string; newValue: string }
     | { type: "Moved"; oldValue: TaskStatus; newValue: TaskStatus }
+    | {
+        type: "DueDateChanged";
+        oldValue: string | null;
+        newValue: string | null;
+      }
   );

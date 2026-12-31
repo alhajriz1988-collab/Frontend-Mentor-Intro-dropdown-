@@ -24,3 +24,8 @@ public record MoveTaskRequest(
     TaskItemStatus Status,
     [Range(0, int.MaxValue, ErrorMessage = "Index cannot be negative.")]
     int Index);
+
+// null تعني: أزل الموعد
+public record SetDueDateRequest(
+    [Range(typeof(DateOnly), "2000-01-01", "2100-12-31", ErrorMessage = "Choose a date between 2000 and 2100.")]
+    DateOnly? DueDate);

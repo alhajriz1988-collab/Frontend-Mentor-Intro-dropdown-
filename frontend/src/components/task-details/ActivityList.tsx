@@ -1,4 +1,5 @@
 import { statusLabel } from "../../lib/board";
+import { formatDate } from "../../lib/dates";
 import type { Activity } from "../../types/taskDetails";
 import LocalTime from "./LocalTime";
 
@@ -36,5 +37,10 @@ function describe(item: Activity) {
       );
     case "Moved":
       return `moved it from ${statusLabel(item.oldValue)} to ${statusLabel(item.newValue)}`;
+    case "DueDateChanged":
+      if (!item.newValue) return "removed the due date";
+      return item.oldValue
+        ? `changed the due date from ${formatDate(item.oldValue)} to ${formatDate(item.newValue)}`
+        : `set the due date to ${formatDate(item.newValue)}`;
   }
 }

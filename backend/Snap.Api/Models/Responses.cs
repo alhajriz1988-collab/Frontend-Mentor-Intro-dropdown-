@@ -5,16 +5,17 @@ namespace Snap.Api.Models;
 // Role هو دور المستخدم الحالي في المشروع
 public record ProjectResponse(int Id, string Name, int TaskCount, int DoneCount, ProjectRole Role);
 
-public record TaskResponse(int Id, string Title, TaskItemStatus Status, int CommentCount);
+public record TaskResponse(int Id, string Title, TaskItemStatus Status, DateOnly? DueDate, int CommentCount);
 
 // كل ما تعرضه صفحة المهمة، في رد واحد
 public record TaskDetailsResponse(
     int Id,
     string Title,
     TaskItemStatus Status,
+    DateOnly? DueDate,
     int ProjectId,
     string ProjectName,
-    bool CanComment,
+    bool CanEdit,
     List<CommentResponse> Comments,
     List<ActivityResponse> Activity);
 
@@ -39,3 +40,5 @@ public record NewInvitationResponse(int Id, ProjectRole Role, DateTimeOffset Exp
 public record InvitationPreview(string ProjectName, ProjectRole Role);
 
 public record JoinedResponse(int ProjectId);
+
+public record CompletedWeekResponse(DateOnly WeekStart, int Count);

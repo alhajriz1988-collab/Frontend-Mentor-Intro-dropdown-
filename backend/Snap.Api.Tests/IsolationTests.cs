@@ -18,7 +18,9 @@ public class IsolationTests(SnapApi api)
         { "GET", "/api/tasks/{task}" },
         { "PUT", "/api/tasks/{task}" },
         { "PUT", "/api/tasks/{task}/position" },
+        { "PUT", "/api/tasks/{task}/due-date" },
         { "DELETE", "/api/tasks/{task}" },
+        { "GET", "/api/projects/{project}/completed-by-week" },
         { "POST", "/api/tasks/{task}/comments" },
         { "DELETE", "/api/tasks/{task}/comments/{comment}" },
         { "GET", "/api/projects/{project}/members" },
@@ -89,7 +91,7 @@ public class IsolationTests(SnapApi api)
         if (method is "POST" or "PUT")
         {
             // محتوى صحيح، حتى يكون سبب الرفض هو الملكية لا التحقق من المدخلات
-            request.Content = JsonContent.Create(new { Title = "Hacked", OriginalTitle = "Buy domain", Status = "Done", Index = 0, Role = "Member", Body = "Hacked" });
+            request.Content = JsonContent.Create(new { Title = "Hacked", OriginalTitle = "Buy domain", Status = "Done", Index = 0, Role = "Member", Body = "Hacked", DueDate = "2027-01-05" });
         }
 
         return request;

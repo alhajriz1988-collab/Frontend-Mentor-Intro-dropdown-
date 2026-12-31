@@ -25,7 +25,7 @@ public static class TaskEndpoints
                 .Where(t => t.ProjectId == projectId)
                 .OrderBy(t => t.Position)
                 .ThenBy(t => t.Id)
-                .Select(t => new TaskResponse(t.Id, t.Title, t.Status, t.Comments.Count))
+                .Select(t => new TaskResponse(t.Id, t.Title, t.Status, t.DueDate, t.Comments.Count))
                 .ToListAsync();
 
             return Results.Ok(tasks);
@@ -65,7 +65,7 @@ public static class TaskEndpoints
 
             return Results.Created(
                 $"/api/tasks/{task.Id}",
-                new TaskResponse(task.Id, task.Title, task.Status, CommentCount: 0));
+                new TaskResponse(task.Id, task.Title, task.Status, DueDate: null, CommentCount: 0));
         });
 
         // بقية العمليات يكفيها رقم المهمة
@@ -90,7 +90,7 @@ public static class TaskEndpoints
             }
 
             var isOwner = membership.Role == ProjectRole.Owner;
-            var canComment = membership.Role >= ProjectRole.Member;
+            var canEdit = membership.Role >= ProjectRole.Member;
 
             var comments = await db.Comments
                 .Where(c => c.TaskId == id)
@@ -100,7 +100,7 @@ public static class TaskEndpoints
                     c.Author.Email!,
                     c.Body,
                     c.CreatedAt,
-                    isOwner || (canComment && c.AuthorId == userId)))
+                    isOwner || (canEdit && c.AuthorId == userId)))
                 .ToListAsync();
 
             var activity = await db.TaskActivities
@@ -119,9 +119,10 @@ public static class TaskEndpoints
                 task.Id,
                 task.Title,
                 task.Status,
+                task.DueDate,
                 task.ProjectId,
                 membership.ProjectName,
-                canComment,
+                canEdit,
                 comments,
                 activity));
         });
@@ -215,6 +216,45 @@ public static class TaskEndpoints
             }
 
             // كل التغييرات تُحفظ معًا أو لا يُحفظ منها شيء
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            await notifier.Changed(task.ProjectId);
+
+            return Results.NoContent();
+        });
+
+        // تحديد موعد المهمة أو إزالته
+        tasks.MapPut("/{id:int}/due-date", async (
+            int id,
+            SetDueDateRequest request,
+            ClaimsPrincipal user,
+            AppDbContext db,
+            ProjectNotifier notifier) =>
+        {
+            var (task, denied) = await ProjectAccess.FindTask(db, user, id, ProjectRole.Member);
+            if (task is null)
+            {
+                return denied;
+            }
+
+            await using var transaction = await LockBoard(db, task.ProjectId);
+            await db.Entry(task).ReloadAsync();
+            if (db.Entry(task).State == EntityState.Detached)
+            {
+                return Results.NotFound();
+            }
+
+            if (task.DueDate != request.DueDate)
+            {
+                // "O" تكتب التاريخ بالشكل 2027-01-05، والواجهة تنسقه
+                task.Activity.Add(Activity(
+                    user,
+                    ActivityType.DueDateChanged,
+                    task.DueDate?.ToString("O"),
+                    request.DueDate?.ToString("O")));
+                task.DueDate = request.DueDate;
+            }
+
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
             await notifier.Changed(task.ProjectId);

@@ -36,9 +36,12 @@ public class RoleTests(SnapApi api)
 
         var rename = await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New", task.Title));
         var move = await client.MoveTask(task.Id, TaskItemStatus.Done, 0);
+        var setDueDate = await client.SetDueDate(task.Id, new DateOnly(2027, 1, 5));
         var delete = await client.DeleteAsync($"/api/tasks/{task.Id}");
 
-        Assert.Equal([expected, expected, expected], [rename.StatusCode, move.StatusCode, delete.StatusCode]);
+        Assert.Equal(
+            [expected, expected, expected, expected],
+            [rename.StatusCode, move.StatusCode, setDueDate.StatusCode, delete.StatusCode]);
     }
 
     [Fact]

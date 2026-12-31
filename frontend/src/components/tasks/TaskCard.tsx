@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../../lib/errorMessage";
 import type { Task } from "../../types/task";
+import DueBadge from "./DueBadge";
 
 interface TaskCardProps {
   projectId: number;
@@ -130,11 +131,18 @@ export default function TaskCard({
               {task.title}
             </Link>
           </p>
-          {task.commentCount > 0 ? (
-            <p className="mt-1 text-base text-gray-500">
-              {task.commentCount === 1
-                ? "1 comment"
-                : `${task.commentCount} comments`}
+          {task.dueDate || task.commentCount > 0 ? (
+            <p className="mt-1 flex flex-wrap gap-x-4 text-base text-gray-500">
+              {task.dueDate ? (
+                <DueBadge dueDate={task.dueDate} status={task.status} />
+              ) : null}
+              {task.commentCount > 0 ? (
+                <span>
+                  {task.commentCount === 1
+                    ? "1 comment"
+                    : `${task.commentCount} comments`}
+                </span>
+              ) : null}
             </p>
           ) : null}
           {canEdit ? (

@@ -14,6 +14,9 @@ public class TaskItem
     // ترتيب المهمة داخل عمودها: الأصغر في الأعلى
     public int Position { get; set; }
 
+    // DateOnly: يوم بلا ساعة ولا توقيت، فهو اليوم نفسه عند الجميع. فارغ إن لم يُحدد موعد.
+    public DateOnly? DueDate { get; set; }
+
     // كل مهمة تتبع مشروعًا واحدًا
     public int ProjectId { get; set; }
     public Project Project { get; set; } = null!;

@@ -28,4 +28,4 @@ npm install
 npm run dev
 ```
 
-صفحة المهام على `http://localhost:3000/tasks`، وتحتاج الخلفية تعمل. لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.
+أنشئ حسابًا من `http://localhost:3000/register`، ثم تفتح صفحة المهام `/tasks`. تحتاج الصفحتان الخلفية تعمل. لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { errorMessage } from "../../lib/errorMessage";
 import { createTask, deleteTask, updateTask } from "../../lib/tasks";
 import type { Task } from "../../types/task";
 import TaskRow from "./TaskRow";
@@ -9,50 +10,35 @@ import TaskRow from "./TaskRow";
 export default function TaskList({ initialTasks }: { initialTasks: Task[] }) {
   const [tasks, setTasks] = useState(initialTasks);
   const [newTitle, setNewTitle] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
-
-  // ينفذ الطلب ويعرض رسالة إن فشل. يرجع true عند النجاح.
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-      return true;
-    } catch {
-      setError("Something went wrong. Please try again.");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function handleAdd(event: FormEvent) {
     event.preventDefault(); // يمنع إعادة تحميل الصفحة
-    const title = newTitle.trim();
-    if (!title) return;
-
-    await run(async () => {
-      const task = await createTask(title);
+    setAdding(true);
+    setError("");
+    try {
+      const task = await createTask(newTitle);
       setTasks((current) => [...current, task]);
       setNewTitle("");
-    });
+    } catch (error) {
+      setError(errorMessage(error)); // النص يبقى في الحقل ليصححه المستخدم
+    } finally {
+      setAdding(false); // ينفذ في النجاح والفشل
+    }
   }
 
-  function handleUpdate(changed: Task) {
-    return run(async () => {
-      await updateTask(changed);
-      setTasks((current) =>
-        current.map((task) => (task.id === changed.id ? changed : task)),
-      );
-    });
+  // إن فشل الطلب فلن تتغير القائمة، ويعرض TaskRow الخطأ في مكانه
+  async function handleUpdate(changed: Task) {
+    await updateTask(changed);
+    setTasks((current) =>
+      current.map((task) => (task.id === changed.id ? changed : task)),
+    );
   }
 
-  function handleDelete(id: number) {
-    return run(async () => {
-      await deleteTask(id);
-      setTasks((current) => current.filter((task) => task.id !== id));
-    });
+  async function handleDelete(id: number) {
+    await deleteTask(id);
+    setTasks((current) => current.filter((task) => task.id !== id));
   }
 
   return (
@@ -60,25 +46,33 @@ export default function TaskList({ initialTasks }: { initialTasks: Task[] }) {
       <form onSubmit={handleAdd} className="flex gap-3">
         <input
           value={newTitle}
-          onChange={(event) => setNewTitle(event.target.value)}
+          onChange={(event) => {
+            setNewTitle(event.target.value);
+            setError("");
+          }}
           aria-label="New task title"
+          aria-invalid={error !== ""}
+          aria-describedby={error ? "new-task-error" : undefined}
           placeholder="What needs to be done?"
           dir="auto"
-          maxLength={200}
-          required
-          className="h-12 min-w-0 flex-1 rounded-[10px] border border-gray-500 bg-white px-4"
+          readOnly={adding}
+          className="h-12 min-w-0 flex-1 rounded-[10px] border border-gray-500 bg-white px-4 aria-invalid:border-red-700"
         />
         <button
           type="submit"
-          disabled={busy}
-          className="learn-more h-12 rounded-[10px] px-6 font-bold"
+          disabled={adding}
+          className="learn-more h-12 rounded-[10px] px-6 font-bold disabled:opacity-60"
         >
-          Add
+          {adding ? "Adding..." : "Add"}
         </button>
       </form>
 
       {error ? (
-        <p role="alert" className="mt-4 text-red-700">
+        <p
+          id="new-task-error"
+          role="alert"
+          className="mt-3 text-base text-red-700"
+        >
           {error}
         </p>
       ) : null}
@@ -91,7 +85,6 @@ export default function TaskList({ initialTasks }: { initialTasks: Task[] }) {
             <TaskRow
               key={task.id}
               task={task}
-              busy={busy}
               onUpdate={handleUpdate}
               onDelete={handleDelete}
             />

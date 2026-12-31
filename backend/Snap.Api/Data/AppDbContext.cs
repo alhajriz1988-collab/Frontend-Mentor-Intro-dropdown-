@@ -13,6 +13,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         modelBuilder.Entity<TaskItem>()
             .Property(t => t.Title)
-            .HasMaxLength(200);
+            .HasMaxLength(TaskItem.MaxTitleLength);
     }
 }

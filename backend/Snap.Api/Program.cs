@@ -10,7 +10,24 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
+// يفحص المدخلات تلقائيًا ويرجع 400 مع سبب الرفض
+builder.Services.AddValidation();
+
+// يجعل كل ردود الخطأ JSON بشكل موحد اسمه Problem Details
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+// يلتقط أي خطأ غير متوقع ويرجع 500 دون كشف تفاصيله للمستخدم
+// JSON المكسور خطأ من المرسل، فيبقى رده 400
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError,
+});
+// يضيف محتوى JSON لردود الخطأ الفارغة مثل 404
+app.UseStatusCodePages();
 
 // عرض كل المهام
 app.MapGet("/api/tasks", async (AppDbContext db) =>
@@ -27,7 +44,7 @@ app.MapGet("/api/tasks/{id:int}", async (int id, AppDbContext db) =>
 // إضافة مهمة: قاعدة البيانات هي من يحدد الرقم عند الحفظ
 app.MapPost("/api/tasks", async (CreateTaskRequest request, AppDbContext db) =>
 {
-    var task = new TaskItem { Title = request.Title };
+    var task = new TaskItem { Title = request.Title.Trim() };
     db.Tasks.Add(task);
     await db.SaveChangesAsync();
 
@@ -43,7 +60,7 @@ app.MapPut("/api/tasks/{id:int}", async (int id, UpdateTaskRequest request, AppD
         return Results.NotFound();
     }
 
-    task.Title = request.Title;
+    task.Title = request.Title.Trim();
     task.IsDone = request.IsDone;
     await db.SaveChangesAsync();
 
@@ -66,6 +83,3 @@ app.MapDelete("/api/tasks/{id:int}", async (int id, AppDbContext db) =>
 });
 
 app.Run();
-
-record CreateTaskRequest(string Title);
-record UpdateTaskRequest(string Title, bool IsDone);

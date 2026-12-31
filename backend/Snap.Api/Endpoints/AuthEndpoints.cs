@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Snap.Api.Models;
 using Snap.Domain;
@@ -7,16 +9,33 @@ namespace Snap.Api.Endpoints;
 
 public static class AuthEndpoints
 {
+    // إن كان فارغًا فالتسجيل مفتوح للجميع، وهذا مناسب لجهازك فقط
+    private const string SignupCodeKey = "SignupCode";
+
     public static void MapAuthEndpoints(this WebApplication app)
     {
         var auth = app.MapGroup("/api/auth");
 
+        auth.MapGet("/signup", (IConfiguration config) =>
+            new SignupInfo(!string.IsNullOrEmpty(config[SignupCodeKey])));
+
         // إنشاء حساب ثم تسجيل الدخول مباشرة
         auth.MapPost("/register", async (
             RegisterRequest request,
+            IConfiguration config,
             UserManager<AppUser> users,
             SignInManager<AppUser> signIn) =>
         {
+            // قبل أي شيء آخر، فلا يصل الغريب إلى القاعدة ولا يعرف من له حساب
+            if (!IsSignupAllowed(config[SignupCodeKey], request.SignupCode))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    [nameof(RegisterRequest.SignupCode)] =
+                        ["Enter the sign-up code you were given."],
+                });
+            }
+
             var email = request.Email.Trim();
             var user = new AppUser { UserName = email, Email = email };
 
@@ -61,6 +80,13 @@ public static class AuthEndpoints
             new UserResponse(user.FindFirstValue(ClaimTypes.Email)!))
             .RequireAuthorization();
     }
+
+    // FixedTimeEquals تأخذ الوقت نفسه دائمًا، فلا يكشف زمن الرد كم حرفًا صحيحًا
+    private static bool IsSignupAllowed(string? expected, string? given) =>
+        string.IsNullOrEmpty(expected)
+        || CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(expected),
+            Encoding.UTF8.GetBytes(given?.Trim() ?? ""));
 
     // يحوّل أخطاء Identity إلى نفس شكل أخطاء التحقق: اسم الحقل ثم الرسائل
     private static Dictionary<string, string[]> ToFieldErrors(IdentityResult result) =>

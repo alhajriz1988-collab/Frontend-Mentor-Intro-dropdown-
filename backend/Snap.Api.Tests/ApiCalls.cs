@@ -31,6 +31,12 @@ public static class ApiCalls
         int index) =>
         client.PutAsJsonAsync($"/api/tasks/{taskId}/position", new MoveTaskRequest(status, index));
 
+    public static Task<HttpResponseMessage> AddComment(this HttpClient client, int taskId, string body) =>
+        client.PostAsJsonAsync($"/api/tasks/{taskId}/comments", new CreateCommentRequest(body));
+
+    public static async Task<TaskDetailsResponse> GetTask(this HttpClient client, int taskId) =>
+        (await client.GetFromJsonAsync<TaskDetailsResponse>($"/api/tasks/{taskId}"))!;
+
     public static async Task<NewInvitationResponse> Invite(this HttpClient owner, int projectId, ProjectRole role)
     {
         var response = await owner.PostAsJsonAsync(

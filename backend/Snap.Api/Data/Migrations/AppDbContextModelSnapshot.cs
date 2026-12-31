@@ -220,6 +220,38 @@ namespace Snap.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Snap.Api.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("Snap.Api.Models.Invitation", b =>
                 {
                     b.Property<int>("Id")
@@ -292,6 +324,46 @@ namespace Snap.Api.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ProjectMembers");
+                });
+
+            modelBuilder.Entity("Snap.Api.Models.TaskActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NewValue")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("OldValue")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("TaskActivities");
                 });
 
             modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
@@ -376,6 +448,25 @@ namespace Snap.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Snap.Api.Models.Comment", b =>
+                {
+                    b.HasOne("Snap.Api.Models.AppUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Snap.Api.Models.TaskItem", "Task")
+                        .WithMany("Comments")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("Snap.Api.Models.Invitation", b =>
                 {
                     b.HasOne("Snap.Api.Models.Project", "Project")
@@ -406,6 +497,25 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Snap.Api.Models.TaskActivity", b =>
+                {
+                    b.HasOne("Snap.Api.Models.AppUser", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Snap.Api.Models.TaskItem", "Task")
+                        .WithMany("Activity")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
                 {
                     b.HasOne("Snap.Api.Models.Project", "Project")
@@ -422,6 +532,13 @@ namespace Snap.Api.Data.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("Snap.Api.Models.TaskItem", b =>
+                {
+                    b.Navigation("Activity");
+
+                    b.Navigation("Comments");
                 });
 #pragma warning restore 612, 618
         }

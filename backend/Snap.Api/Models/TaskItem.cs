@@ -17,4 +17,7 @@ public class TaskItem
     // كل مهمة تتبع مشروعًا واحدًا
     public int ProjectId { get; set; }
     public Project Project { get; set; } = null!;
+
+    public List<Comment> Comments { get; set; } = [];
+    public List<TaskActivity> Activity { get; set; } = [];
 }

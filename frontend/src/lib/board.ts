@@ -8,6 +8,10 @@ export const columns: { status: TaskStatus; label: string }[] = [
   { status: "Done", label: "Done" },
 ];
 
+export function statusLabel(status: TaskStatus) {
+  return columns.find((column) => column.status === status)?.label ?? status;
+}
+
 export function columnTasks(tasks: Task[], status: TaskStatus) {
   return tasks.filter((task) => task.status === status);
 }

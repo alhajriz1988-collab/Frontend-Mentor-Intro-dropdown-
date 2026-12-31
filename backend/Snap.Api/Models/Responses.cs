@@ -5,7 +5,29 @@ namespace Snap.Api.Models;
 // Role هو دور المستخدم الحالي في المشروع
 public record ProjectResponse(int Id, string Name, int TaskCount, int DoneCount, ProjectRole Role);
 
-public record TaskResponse(int Id, string Title, TaskItemStatus Status);
+public record TaskResponse(int Id, string Title, TaskItemStatus Status, int CommentCount);
+
+// كل ما تعرضه صفحة المهمة، في رد واحد
+public record TaskDetailsResponse(
+    int Id,
+    string Title,
+    TaskItemStatus Status,
+    int ProjectId,
+    string ProjectName,
+    bool CanComment,
+    List<CommentResponse> Comments,
+    List<ActivityResponse> Activity);
+
+// CanDelete يحسبها الـ API، فلا نكرر القاعدة في الواجهة
+public record CommentResponse(int Id, string Author, string Body, DateTimeOffset CreatedAt, bool CanDelete);
+
+public record ActivityResponse(
+    int Id,
+    string Actor,
+    ActivityType Type,
+    string? OldValue,
+    string? NewValue,
+    DateTimeOffset CreatedAt);
 
 public record MemberResponse(string UserId, string Email, ProjectRole Role, bool IsYou);
 

@@ -8,6 +8,7 @@ import type { Task, TaskStatus } from "../../types/task";
 import TaskCard from "./TaskCard";
 
 interface BoardColumnProps {
+  projectId: number;
   status: TaskStatus;
   label: string;
   tasks: Task[];
@@ -18,6 +19,7 @@ interface BoardColumnProps {
 }
 
 export default function BoardColumn({
+  projectId,
   status,
   label,
   tasks,
@@ -45,6 +47,7 @@ export default function BoardColumn({
           {tasks.map((task) => (
             <TaskCard
               key={task.id}
+              projectId={projectId}
               task={task}
               canEdit={canEdit}
               locked={locked}

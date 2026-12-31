@@ -87,6 +87,7 @@ app.UseAuthorization(); // هل يُسمح لك؟
 app.MapAuthEndpoints();
 app.MapProjectEndpoints();
 app.MapTaskEndpoints();
+app.MapCommentEndpoints();
 app.MapMemberEndpoints();
 app.MapInvitationEndpoints();
 app.MapHub<ProjectHub>("/api/hub");

@@ -255,6 +255,7 @@ export default function Board({
           {columns.map(({ status, label }) => (
             <BoardColumn
               key={status}
+              projectId={projectId}
               status={status}
               label={label}
               tasks={columnTasks(tasks, status)}

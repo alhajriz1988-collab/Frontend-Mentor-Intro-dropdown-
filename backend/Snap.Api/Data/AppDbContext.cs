@@ -13,6 +13,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
     public DbSet<Invitation> Invitations => Set<Invitation>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
+    public DbSet<Comment> Comments => Set<Comment>();
+    public DbSet<TaskActivity> TaskActivities => Set<TaskActivity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,6 +48,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             invitation.Property(i => i.TokenHash).HasMaxLength(64);
             invitation.HasIndex(i => i.TokenHash).IsUnique();
             invitation.Property(i => i.Role).HasConversion<string>().HasMaxLength(20);
+        });
+
+        // حذف المهمة يحذف تعليقاتها وسجلها. أما المستخدم فلا يُحذف (Restrict)
+        // ما دام له تعليق أو نشاط، حتى لا يختفي تاريخ الفريق معه.
+        modelBuilder.Entity<Comment>(comment =>
+        {
+            comment.Property(c => c.Body).HasMaxLength(Comment.MaxBodyLength);
+            comment.HasOne(c => c.Author).WithMany().OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<TaskActivity>(activity =>
+        {
+            activity.Property(a => a.Type).HasConversion<string>().HasMaxLength(20);
+            activity.Property(a => a.OldValue).HasMaxLength(TaskItem.MaxTitleLength);
+            activity.Property(a => a.NewValue).HasMaxLength(TaskItem.MaxTitleLength);
+            activity.HasOne(a => a.Actor).WithMany().OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

@@ -15,6 +15,7 @@ public record UpdateTaskRequest(
     string Title,
     // العنوان الذي كان المستخدم يراه قبل التعديل، لنكتشف إن غيّره شخص آخر
     [Required(ErrorMessage = "The original title is missing.")]
+    [MaxLength(TaskItem.MaxTitleLength, ErrorMessage = "The original title is too long.")]
     string OriginalTitle);
 
 // انقل المهمة إلى هذا العمود، في هذا المكان منه (0 يعني الأعلى)

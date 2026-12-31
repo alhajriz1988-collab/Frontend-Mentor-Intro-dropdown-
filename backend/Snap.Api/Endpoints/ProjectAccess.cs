@@ -37,4 +37,22 @@ public static class ProjectAccess
 
         return null;
     }
+
+    // ترجع المهمة إن كان دور المستخدم يسمح، وإلا ترجع رد الرفض
+    public static async Task<(TaskItem? Task, IResult? Denied)> FindTask(
+        AppDbContext db,
+        ClaimsPrincipal user,
+        int id,
+        ProjectRole required)
+    {
+        var task = await db.Tasks.FindAsync(id);
+        if (task is null)
+        {
+            return (null, Results.NotFound());
+        }
+
+        var denied = await Deny(db, user, task.ProjectId, required);
+
+        return denied is null ? (task, null) : (null, denied);
+    }
 }

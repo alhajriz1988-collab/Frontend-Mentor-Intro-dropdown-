@@ -25,7 +25,7 @@ public static class TaskEndpoints
                 .Where(t => t.ProjectId == projectId)
                 .OrderBy(t => t.Position)
                 .ThenBy(t => t.Id)
-                .Select(t => new TaskResponse(t.Id, t.Title, t.Status))
+                .Select(t => new TaskResponse(t.Id, t.Title, t.Status, t.Comments.Count))
                 .ToListAsync();
 
             return Results.Ok(tasks);
@@ -56,6 +56,7 @@ public static class TaskEndpoints
                 ProjectId = projectId,
                 Status = TaskItemStatus.Todo,
                 Position = lastPosition + 1 ?? 0,
+                Activity = [Activity(user, ActivityType.Created)],
             };
             db.Tasks.Add(task);
             await db.SaveChangesAsync();
@@ -64,7 +65,7 @@ public static class TaskEndpoints
 
             return Results.Created(
                 $"/api/tasks/{task.Id}",
-                new TaskResponse(task.Id, task.Title, task.Status));
+                new TaskResponse(task.Id, task.Title, task.Status, CommentCount: 0));
         });
 
         // بقية العمليات يكفيها رقم المهمة
@@ -72,11 +73,57 @@ public static class TaskEndpoints
 
         tasks.MapGet("/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
         {
-            var (task, denied) = await FindTask(db, user, id, ProjectRole.Viewer);
+            var (task, denied) = await ProjectAccess.FindTask(db, user, id, ProjectRole.Viewer);
+            if (task is null)
+            {
+                return denied;
+            }
 
-            return task is null
-                ? denied
-                : Results.Ok(new TaskResponse(task.Id, task.Title, task.Status));
+            var userId = user.GetId();
+            var membership = await db.ProjectMembers
+                .Where(m => m.ProjectId == task.ProjectId && m.UserId == userId)
+                .Select(m => new { m.Role, ProjectName = m.Project.Name })
+                .FirstOrDefaultAsync();
+            if (membership is null)
+            {
+                return Results.NotFound(); // أُزيل من المشروع قبل لحظة
+            }
+
+            var isOwner = membership.Role == ProjectRole.Owner;
+            var canComment = membership.Role >= ProjectRole.Member;
+
+            var comments = await db.Comments
+                .Where(c => c.TaskId == id)
+                .OrderBy(c => c.Id)
+                .Select(c => new CommentResponse(
+                    c.Id,
+                    c.Author.Email!,
+                    c.Body,
+                    c.CreatedAt,
+                    isOwner || (canComment && c.AuthorId == userId)))
+                .ToListAsync();
+
+            var activity = await db.TaskActivities
+                .Where(a => a.TaskId == id)
+                .OrderByDescending(a => a.Id) // الأحدث أولًا
+                .Select(a => new ActivityResponse(
+                    a.Id,
+                    a.Actor.Email!,
+                    a.Type,
+                    a.OldValue,
+                    a.NewValue,
+                    a.CreatedAt))
+                .ToListAsync();
+
+            return Results.Ok(new TaskDetailsResponse(
+                task.Id,
+                task.Title,
+                task.Status,
+                task.ProjectId,
+                membership.ProjectName,
+                canComment,
+                comments,
+                activity));
         });
 
         tasks.MapPut("/{id:int}", async (
@@ -86,7 +133,7 @@ public static class TaskEndpoints
             AppDbContext db,
             ProjectNotifier notifier) =>
         {
-            var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
+            var (task, denied) = await ProjectAccess.FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
                 return denied;
@@ -95,6 +142,7 @@ public static class TaskEndpoints
             // نعدّل فقط إن كان العنوان ما زال كما رآه المستخدم.
             // الفحص والتعديل أمر SQL واحد، فلا يدخل بينهما تعديل آخر.
             var title = request.Title.Trim();
+            await using var transaction = await db.Database.BeginTransactionAsync();
             var updated = await db.Tasks
                 .Where(t => t.Id == id && t.Title == request.OriginalTitle)
                 .ExecuteUpdateAsync(set => set.SetProperty(t => t.Title, title));
@@ -105,6 +153,15 @@ public static class TaskEndpoints
                     detail: "Someone else changed this task. Check it, then save again.");
             }
 
+            if (title != request.OriginalTitle)
+            {
+                var activity = Activity(user, ActivityType.Renamed, request.OriginalTitle, title);
+                activity.TaskId = id;
+                db.TaskActivities.Add(activity);
+                await db.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
             await notifier.Changed(task.ProjectId);
 
             return Results.NoContent();
@@ -118,7 +175,7 @@ public static class TaskEndpoints
             AppDbContext db,
             ProjectNotifier notifier) =>
         {
-            var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
+            var (task, denied) = await ProjectAccess.FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
                 return denied;
@@ -142,6 +199,15 @@ public static class TaskEndpoints
 
             // ندخلها في مكانها، ثم نعيد ترقيم العمود: 0، 1، 2...
             column.Insert(Math.Min(request.Index, column.Count), task);
+            if (task.Status != request.Status) // الترتيب داخل العمود لا يهم السجل
+            {
+                task.Activity.Add(Activity(
+                    user,
+                    ActivityType.Moved,
+                    task.Status.ToString(),
+                    request.Status.ToString()));
+            }
+
             task.Status = request.Status;
             for (var position = 0; position < column.Count; position++)
             {
@@ -162,7 +228,7 @@ public static class TaskEndpoints
             AppDbContext db,
             ProjectNotifier notifier) =>
         {
-            var (task, denied) = await FindTask(db, user, id, ProjectRole.Member);
+            var (task, denied) = await ProjectAccess.FindTask(db, user, id, ProjectRole.Member);
             if (task is null)
             {
                 return denied;
@@ -190,21 +256,17 @@ public static class TaskEndpoints
         return transaction;
     }
 
-    // ترجع المهمة إن كان دور المستخدم يسمح، وإلا ترجع رد الرفض
-    private static async Task<(TaskItem? Task, IResult? Denied)> FindTask(
-        AppDbContext db,
+    // سطر جديد في سجل المهمة. يُحفظ مع التغيير نفسه، فلا يوجد تغيير بلا سطر ولا سطر بلا تغيير.
+    private static TaskActivity Activity(
         ClaimsPrincipal user,
-        int id,
-        ProjectRole required)
-    {
-        var task = await db.Tasks.FindAsync(id);
-        if (task is null)
+        ActivityType type,
+        string? oldValue = null,
+        string? newValue = null) => new()
         {
-            return (null, Results.NotFound());
-        }
-
-        var denied = await ProjectAccess.Deny(db, user, task.ProjectId, required);
-
-        return denied is null ? (task, null) : (null, denied);
-    }
+            ActorId = user.GetId(),
+            Type = type,
+            OldValue = oldValue,
+            NewValue = newValue,
+            CreatedAt = DateTimeOffset.UtcNow,
+        };
 }

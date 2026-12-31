@@ -1,10 +1,12 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../../lib/errorMessage";
 import type { Task } from "../../types/task";
 
 interface TaskCardProps {
+  projectId: number;
   task: Task;
   canEdit: boolean;
   locked: boolean;
@@ -16,6 +18,7 @@ export const cardClass =
   "rounded-[10px] bg-white p-4 wrap-anywhere shadow-[0_2px_8px_rgb(20_20_20/0.08)]";
 
 export default function TaskCard({
+  projectId,
   task,
   canEdit,
   locked,
@@ -117,7 +120,23 @@ export default function TaskCard({
         </form>
       ) : (
         <div className={busy ? "opacity-60" : ""}>
-          <p dir="auto">{task.title}</p>
+          <p dir="auto">
+            {/* المتصفح يسحب الروابط بطريقته، فنوقفه ليعمل سحب البطاقة */}
+            <Link
+              href={`/projects/${projectId}/tasks/${task.id}`}
+              draggable={false}
+              className="hover:underline [-webkit-touch-callout:none]"
+            >
+              {task.title}
+            </Link>
+          </p>
+          {task.commentCount > 0 ? (
+            <p className="mt-1 text-base text-gray-500">
+              {task.commentCount === 1
+                ? "1 comment"
+                : `${task.commentCount} comments`}
+            </p>
+          ) : null}
           {canEdit ? (
             <div className="mt-3 flex gap-4 text-base text-gray-500">
               {/* لمستخدمي لوحة المفاتيح: مسافة للالتقاط، ثم الأسهم، ثم مسافة للإفلات */}

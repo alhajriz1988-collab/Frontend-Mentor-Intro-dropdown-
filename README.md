@@ -1,34 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Snap
 
-## Getting Started
+تطبيق إدارة مشاريع للفرق: Next.js في الواجهة، و ASP.NET Core ‏(.NET 10) و SQL Server في الخلفية.
 
-First, run the development server:
+- لوحة Kanban بالسحب والإفلات، بالفأرة واللمس ولوحة المفاتيح
+- أعضاء ودعوات وثلاثة أدوار: Viewer و Member و Owner
+- تحديث مباشر بين المتصفحات بـ SignalR
+- تعليقات وسجل نشاط لكل مهمة
+- مواعيد وتقويم ولوحة متابعة لكل مشروع
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+بُني خطوة بخطوة، والخطوات في [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## التشغيل بـ Docker
+
+يحتاج [Docker Desktop](https://www.docker.com/products/docker-desktop/) فقط.
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+افتح `.env` واكتب كلمة مرور للقاعدة، ثم:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+docker compose up --build
+```
 
-## Learn More
+افتح `http://localhost:3000`. للإيقاف اضغط `Ctrl+C`، ثم `docker compose down`. البيانات تبقى محفوظة.
 
-To learn more about Next.js, take a look at the following resources:
+- `docker compose down -v` **يحذف كل البيانات**.
+- كلمة المرور تُثبَّت عند أول تشغيل. تغييرها في `.env` بعد ذلك لا يغيّرها داخل القاعدة.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## التشغيل للتطوير
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+يحتاج Node.js و ‎.NET 10 SDK و SQL Server على جهازك. شغّل كل جزء في نافذة منفصلة، من جذر المستودع.
 
-## Deploy on Vercel
+الخلفية، على `http://localhost:5080`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```powershell
+cd backend
+dotnet tool restore
+dotnet ef database update --project Snap.Data --startup-project Snap.Api
+dotnet run --project Snap.Api
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+أمر `database update` ينشئ قاعدة `Snap` وجداولها، ويلزم مرة أولى ثم بعد كل migration جديد. إن كان اسم الخادم عندك غير `localhost`، فغيّره في `backend/Snap.Api/appsettings.Development.json`.
+
+الواجهة، على `http://localhost:3000`:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+لتغيير عنوان الـ API ضع `API_URL` في `frontend/.env.local`.
+
+## الاختبارات
+
+أوقف الـ API أولًا، ثم:
+
+```powershell
+cd backend
+dotnet test
+```
+
+تحتاج SQL Server، وتستخدم قاعدة منفصلة اسمها `SnapTests` تُنشأ وتُحذف تلقائيًا.
+
+## ترتيب المشروع
+
+| المجلد | ما فيه | يعتمد على |
+|---|---|---|
+| `backend/Snap.Domain` | الكيانات: المشروع والمهمة والعضو | لا شيء من مشاريعنا |
+| `backend/Snap.Data` | الجداول وملفات الـ migration | `Snap.Domain` |
+| `backend/Snap.Api` | العمليات والصلاحيات والتحديث المباشر | `Snap.Data` |
+| `backend/Snap.Api.Tests` | اختبارات تشغّل الـ API كاملًا | `Snap.Api` |
+| `frontend/src/app` | الصفحات | `components` و `lib` |
+
+لإضافة migration بعد تعديل كيان:
+
+```powershell
+cd backend
+dotnet ef migrations add NAME --project Snap.Data --startup-project Snap.Api
+```
+
+## قبل النشر على الإنترنت
+
+ملف `compose.yaml` مجهّز لجهازك. على خادم حقيقي تحتاج أيضًا إلى:
+
+1. **HTTPS**، بخادم أمامي مثل Caddy. الـ cookie لا يعمل دونه إلا على `localhost`.
+2. مستخدم لقاعدة البيانات بصلاحيات محدودة بدل `sa`.
+3. نسخ احتياطي للقاعدة.

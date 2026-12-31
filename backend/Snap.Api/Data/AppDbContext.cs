@@ -21,6 +21,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .Property(t => t.Title)
             .HasMaxLength(TaskItem.MaxTitleLength);
 
+        // نحفظ اسم الحالة بدل رقمها، ليسهل فهم الجدول في SSMS
+        modelBuilder.Entity<TaskItem>()
+            .Property(t => t.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
         modelBuilder.Entity<Project>()
             .Property(p => p.Name)
             .HasMaxLength(Project.MaxNameLength);

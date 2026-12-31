@@ -21,8 +21,9 @@ public static class TaskEndpoints
 
             var tasks = await db.Tasks
                 .Where(t => t.ProjectId == projectId)
-                .OrderBy(t => t.Id)
-                .Select(t => new TaskResponse(t.Id, t.Title, t.IsDone))
+                .OrderBy(t => t.Position)
+                .ThenBy(t => t.Id)
+                .Select(t => new TaskResponse(t.Id, t.Title, t.Status))
                 .ToListAsync();
 
             return Results.Ok(tasks);
@@ -39,13 +40,24 @@ public static class TaskEndpoints
                 return Results.NotFound();
             }
 
-            var task = new TaskItem { Title = request.Title.Trim(), ProjectId = projectId };
+            // المهمة الجديدة تنزل في آخر عمود Todo
+            var lastPosition = await db.Tasks
+                .Where(t => t.ProjectId == projectId && t.Status == TaskItemStatus.Todo)
+                .MaxAsync(t => (int?)t.Position);
+
+            var task = new TaskItem
+            {
+                Title = request.Title.Trim(),
+                ProjectId = projectId,
+                Status = TaskItemStatus.Todo,
+                Position = lastPosition + 1 ?? 0,
+            };
             db.Tasks.Add(task);
             await db.SaveChangesAsync();
 
             return Results.Created(
                 $"/api/tasks/{task.Id}",
-                new TaskResponse(task.Id, task.Title, task.IsDone));
+                new TaskResponse(task.Id, task.Title, task.Status));
         });
 
         // بقية العمليات يكفيها رقم المهمة
@@ -57,7 +69,7 @@ public static class TaskEndpoints
 
             return task is null
                 ? Results.NotFound()
-                : Results.Ok(new TaskResponse(task.Id, task.Title, task.IsDone));
+                : Results.Ok(new TaskResponse(task.Id, task.Title, task.Status));
         });
 
         tasks.MapPut("/{id:int}", async (
@@ -73,7 +85,40 @@ public static class TaskEndpoints
             }
 
             task.Title = request.Title.Trim();
-            task.IsDone = request.IsDone;
+            await db.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
+
+        // نقل مهمة إلى عمود ومكان جديدين
+        tasks.MapPut("/{id:int}/position", async (
+            int id,
+            MoveTaskRequest request,
+            ClaimsPrincipal user,
+            AppDbContext db) =>
+        {
+            var task = await FindMyTask(db, user, id);
+            if (task is null)
+            {
+                return Results.NotFound();
+            }
+
+            // مهام العمود المطلوب بترتيبها، دون المهمة التي ننقلها
+            var column = await db.Tasks
+                .Where(t => t.ProjectId == task.ProjectId && t.Status == request.Status && t.Id != id)
+                .OrderBy(t => t.Position)
+                .ThenBy(t => t.Id)
+                .ToListAsync();
+
+            // ندخلها في مكانها، ثم نعيد ترقيم العمود: 0، 1، 2...
+            column.Insert(Math.Min(request.Index, column.Count), task);
+            task.Status = request.Status;
+            for (var position = 0; position < column.Count; position++)
+            {
+                column[position].Position = position;
+            }
+
+            // كل التغييرات تُحفظ معًا أو لا يُحفظ منها شيء
             await db.SaveChangesAsync();
 
             return Results.NoContent();

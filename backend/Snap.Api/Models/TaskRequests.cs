@@ -12,5 +12,11 @@ public record CreateTaskRequest(
 public record UpdateTaskRequest(
     [Required(ErrorMessage = "Enter a title.")]
     [MaxLength(TaskItem.MaxTitleLength, ErrorMessage = "Title must be {1} characters or fewer.")]
-    string Title,
-    bool IsDone);
+    string Title);
+
+// انقل المهمة إلى هذا العمود، في هذا المكان منه (0 يعني الأعلى)
+public record MoveTaskRequest(
+    [EnumDataType(typeof(TaskItemStatus), ErrorMessage = "Unknown status.")]
+    TaskItemStatus Status,
+    [Range(0, int.MaxValue, ErrorMessage = "Index cannot be negative.")]
+    int Index);

@@ -67,5 +67,5 @@ public static class ProjectEndpoints
             p.Id,
             p.Name,
             p.Tasks.Count,
-            p.Tasks.Count(t => t.IsDone)));
+            p.Tasks.Count(t => t.Status == TaskItemStatus.Done)));
 }

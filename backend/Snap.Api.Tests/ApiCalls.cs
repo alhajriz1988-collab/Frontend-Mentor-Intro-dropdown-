@@ -24,6 +24,13 @@ public static class ApiCalls
         return (await response.Content.ReadFromJsonAsync<TaskResponse>())!;
     }
 
+    public static Task<HttpResponseMessage> MoveTask(
+        this HttpClient client,
+        int taskId,
+        TaskItemStatus status,
+        int index) =>
+        client.PutAsJsonAsync($"/api/tasks/{taskId}/position", new MoveTaskRequest(status, index));
+
     public static async Task<List<ProjectResponse>> GetProjects(this HttpClient client) =>
         (await client.GetFromJsonAsync<List<ProjectResponse>>("/api/projects"))!;
 

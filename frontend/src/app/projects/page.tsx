@@ -21,9 +21,9 @@ export default async function ProjectsPage() {
   const projects: Project[] = await response.json();
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
       <h1 className="mb-8 text-4xl font-bold">Projects</h1>
       <ProjectList initialProjects={projects} />
-    </>
+    </div>
   );
 }

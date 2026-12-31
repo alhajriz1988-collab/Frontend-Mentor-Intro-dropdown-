@@ -13,7 +13,7 @@ export default function ProjectsLayout({ children }: LayoutProps<"/projects">) {
           <AccountMenu />
         </Suspense>
       </header>
-      <main className="mx-auto w-full max-w-2xl px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8">
         {children}
       </main>
     </>

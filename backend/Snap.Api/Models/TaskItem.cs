@@ -9,7 +9,10 @@ public class TaskItem
     // EF Core يعدّ الخاصية Id مفتاحًا أساسيًا، و SQL Server يولّد رقمها.
     public int Id { get; set; }
     public string Title { get; set; } = "";
-    public bool IsDone { get; set; }
+    public TaskItemStatus Status { get; set; }
+
+    // ترتيب المهمة داخل عمودها: الأصغر في الأعلى
+    public int Position { get; set; }
 
     // كل مهمة تتبع مشروعًا واحدًا
     public int ProjectId { get; set; }

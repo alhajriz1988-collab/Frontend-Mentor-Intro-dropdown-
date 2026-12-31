@@ -1,4 +1,4 @@
-import type { Task } from "../types/task";
+import type { Task, TaskStatus } from "../types/task";
 import { send } from "./api";
 
 export async function createTask(
@@ -11,8 +11,12 @@ export async function createTask(
   return response.json();
 }
 
-export async function updateTask({ id, title, isDone }: Task) {
-  await send(`/api/tasks/${id}`, "PUT", { title, isDone });
+export async function renameTask(id: number, title: string) {
+  await send(`/api/tasks/${id}`, "PUT", { title });
+}
+
+export async function moveTask(id: number, status: TaskStatus, index: number) {
+  await send(`/api/tasks/${id}/position`, "PUT", { status, index });
 }
 
 export async function deleteTask(id: number) {

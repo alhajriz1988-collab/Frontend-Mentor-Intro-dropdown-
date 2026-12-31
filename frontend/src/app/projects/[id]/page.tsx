@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import LoadError from "../../../components/layout/LoadError";
-import TaskList from "../../../components/tasks/TaskList";
+import Board from "../../../components/tasks/Board";
 import { serverGet } from "../../../lib/serverApi";
 import type { Project } from "../../../types/project";
 import type { Task } from "../../../types/task";
@@ -48,7 +48,7 @@ export default async function ProjectPage({
       <h1 dir="auto" className="mt-3 mb-8 text-4xl font-bold wrap-anywhere">
         {project.name}
       </h1>
-      <TaskList projectId={project.id} initialTasks={tasks} />
+      <Board projectId={project.id} initialTasks={tasks} />
     </>
   );
 }

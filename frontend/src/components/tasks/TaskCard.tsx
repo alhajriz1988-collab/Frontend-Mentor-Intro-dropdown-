@@ -1,0 +1,149 @@
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useState, type FormEvent } from "react";
+import { errorMessage } from "../../lib/errorMessage";
+import type { Task } from "../../types/task";
+
+interface TaskCardProps {
+  task: Task;
+  locked: boolean;
+  onRename: (id: number, title: string) => Promise<void>;
+  onDelete: (id: number) => Promise<void>;
+}
+
+export const cardClass =
+  "rounded-[10px] bg-white p-4 wrap-anywhere shadow-[0_2px_8px_rgb(20_20_20/0.08)]";
+
+export default function TaskCard({
+  task,
+  locked,
+  onRename,
+  onDelete,
+}: TaskCardProps) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(task.title);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const errorId = `task-${task.id}-error`;
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: task.id,
+    // لا سحب أثناء الكتابة أو الحفظ
+    disabled: { draggable: editing || busy || locked },
+  });
+
+  // ينفذ العملية ويعرض خطأها داخل هذه البطاقة فقط
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startEditing() {
+    setTitle(task.title);
+    setError("");
+    setEditing(true);
+  }
+
+  function cancelEditing() {
+    setError("");
+    setEditing(false);
+  }
+
+  function handleSave(event: FormEvent) {
+    event.preventDefault();
+    return run(async () => {
+      await onRename(task.id, title.trim());
+      setEditing(false); // لا نصل هنا إن فشل الحفظ
+    });
+  }
+
+  return (
+    // listeners على البطاقة كلها: اسحبها من أي مكان بالفأرة أو بضغطة مطوّلة باللمس
+    <li
+      ref={setNodeRef}
+      {...listeners}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`${cardClass} ${isDragging ? "opacity-40" : ""} ${editing ? "" : "cursor-grab touch-manipulation select-none"}`}
+    >
+      {editing ? (
+        <form onSubmit={handleSave} className="flex flex-col gap-3">
+          <input
+            value={title}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setError("");
+            }}
+            aria-label="Task title"
+            aria-invalid={error !== ""}
+            aria-describedby={error ? errorId : undefined}
+            dir="auto"
+            readOnly={busy}
+            autoFocus
+            className="w-full border-b border-gray-500 aria-invalid:border-red-700"
+          />
+          <div className="flex gap-4 text-base">
+            <button type="submit" disabled={busy}>
+              {busy ? "Saving..." : "Save"}
+            </button>
+            <button type="button" disabled={busy} onClick={cancelEditing}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className={busy ? "opacity-60" : ""}>
+          <p dir="auto">{task.title}</p>
+          <div className="mt-3 flex gap-4 text-base text-gray-500">
+            {/* لمستخدمي لوحة المفاتيح: مسافة للالتقاط، ثم الأسهم، ثم مسافة للإفلات */}
+            <button
+              type="button"
+              ref={setActivatorNodeRef}
+              {...attributes}
+              aria-label={`Move ${task.title}`}
+              className="mr-auto cursor-grab"
+            >
+              Move
+            </button>
+            <button
+              type="button"
+              aria-label={`Edit ${task.title}`}
+              disabled={busy}
+              onClick={startEditing}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              aria-label={`Delete ${task.title}`}
+              disabled={busy}
+              onClick={() => run(() => onDelete(task.id))}
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error ? (
+        <p id={errorId} role="alert" className="mt-3 text-base text-red-700">
+          {error}
+        </p>
+      ) : null}
+    </li>
+  );
+}

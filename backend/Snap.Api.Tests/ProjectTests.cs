@@ -14,7 +14,7 @@ public class ProjectTests(SnapApi api)
         var project = await client.CreateProject("Website");
         var task = await client.CreateTask(project.Id);
         await client.CreateTask(project.Id);
-        await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest(task.Title, IsDone: true));
+        await client.MoveTask(task.Id, TaskItemStatus.Done, 0);
 
         var projects = await client.GetProjects();
 

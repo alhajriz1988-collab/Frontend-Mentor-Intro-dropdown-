@@ -15,7 +15,7 @@ public class TaskTests(SnapApi api)
 
         var created = await client.CreateTask(project.Id, "  شراء النطاق  ");
 
-        Assert.Equal([new TaskResponse(created.Id, "شراء النطاق", IsDone: false)], await client.GetTasks(project.Id));
+        Assert.Equal([new TaskResponse(created.Id, "شراء النطاق", TaskItemStatus.Todo)], await client.GetTasks(project.Id));
     }
 
     [Theory]
@@ -36,15 +36,17 @@ public class TaskTests(SnapApi api)
     }
 
     [Fact]
-    public async Task Update_changes_the_title_and_status()
+    public async Task Update_changes_only_the_title()
     {
         var client = await api.LoggedInClient();
         var project = await client.CreateProject();
         var task = await client.CreateTask(project.Id, "Old");
 
-        await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New", IsDone: true));
+        await client.MoveTask(task.Id, TaskItemStatus.Done, 0);
 
-        Assert.Equal([new TaskResponse(task.Id, "New", IsDone: true)], await client.GetTasks(project.Id));
+        await client.PutAsJsonAsync($"/api/tasks/{task.Id}", new UpdateTaskRequest("New"));
+
+        Assert.Equal([new TaskResponse(task.Id, "New", TaskItemStatus.Done)], await client.GetTasks(project.Id));
     }
 
     [Fact]

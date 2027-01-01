@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import LoadError from "../../../../components/layout/LoadError";
 import InviteSection from "../../../../components/members/InviteSection";
 import MemberList from "../../../../components/members/MemberList";
+import ProjectHeader from "../../../../components/projects/ProjectHeader";
 import { serverGet } from "../../../../lib/serverApi";
 import type { Invitation, Member } from "../../../../types/member";
 import type { Project } from "../../../../types/project";
@@ -50,19 +50,21 @@ export default async function MembersPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link
-        href={`/projects/${project.id}`}
-        dir="auto"
-        className="text-base text-gray-500 underline wrap-anywhere"
-      >
-        {project.name}
-      </Link>
-      <h1 className="mt-3 mb-8 text-4xl font-bold">Members</h1>
-      <MemberList projectId={project.id} members={members} isOwner={isOwner} />
-      {isOwner ? (
-        <InviteSection projectId={project.id} invitations={invitations} />
-      ) : null}
-    </div>
+    <>
+      <ProjectHeader id={project.id} name={project.name} current="members" />
+      <div className="grid items-start gap-8 min-[904px]:grid-cols-[3fr_2fr]">
+        <section>
+          <h2 className="mb-4 text-2xl font-bold">People</h2>
+          <MemberList
+            projectId={project.id}
+            members={members}
+            isOwner={isOwner}
+          />
+        </section>
+        {isOwner ? (
+          <InviteSection projectId={project.id} invitations={invitations} />
+        ) : null}
+      </div>
+    </>
   );
 }

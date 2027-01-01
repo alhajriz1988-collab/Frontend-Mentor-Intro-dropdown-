@@ -4,6 +4,7 @@ import Link from "next/link";
 import { addDays, formatDate } from "../../lib/dates";
 import { useToday } from "../../lib/useToday";
 import type { Task } from "../../types/task";
+import { panelClass } from "../ui/styles";
 
 interface DueTasksProps {
   projectId: number;
@@ -25,7 +26,7 @@ export default function DueTasks({ projectId, tasks }: DueTasksProps) {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
   return (
-    <div className="grid items-start gap-x-8 gap-y-12 min-[904px]:grid-cols-2">
+    <div className="grid gap-5 min-[904px]:grid-cols-2">
       <DueList
         heading="Overdue"
         empty="Nothing is overdue."
@@ -56,16 +57,16 @@ function DueList({
   tasks: DueTask[];
 }) {
   return (
-    <section>
+    <section className={`${panelClass} p-5 min-[904px]:p-6`}>
       <h2 className="mb-4 text-2xl font-bold">{heading}</h2>
       {tasks.length === 0 ? (
         <p className="text-gray-500">{empty}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-line">
           {tasks.map((task) => (
             <li
               key={task.id}
-              className="flex items-baseline gap-4 rounded-[10px] bg-white p-4 shadow-[0_2px_8px_rgb(20_20_20/0.08)]"
+              className="flex items-baseline gap-4 py-3 last:pb-0"
             >
               <Link
                 href={`/projects/${projectId}/tasks/${task.id}`}

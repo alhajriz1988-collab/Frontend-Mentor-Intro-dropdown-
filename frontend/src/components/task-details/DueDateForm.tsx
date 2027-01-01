@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { setDueDate } from "../../lib/tasks";
 import { useAction } from "../../lib/useAction";
+import { fieldClass, panelClass, quietButton } from "../ui/styles";
 
 interface DueDateFormProps {
   taskId: number;
@@ -29,11 +30,11 @@ export default function DueDateForm({ taskId, dueDate }: DueDateFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6">
-      <label htmlFor={inputId} className="mb-2 block text-base font-bold">
+    <form onSubmit={handleSubmit} className={`${panelClass} p-5`}>
+      <label htmlFor={inputId} className="mb-3 block text-xl font-bold">
         Due date
       </label>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <input
           id={inputId}
           type="date"
@@ -42,14 +43,19 @@ export default function DueDateForm({ taskId, dueDate }: DueDateFormProps) {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           readOnly={busy}
-          className="h-12 rounded-[10px] border border-gray-500 bg-white px-4"
+          className={`${fieldClass} h-10 px-3 text-base`}
         />
         {value !== (dueDate ?? "") ? (
-          <button type="submit" disabled={busy}>
+          <button type="submit" disabled={busy} className={quietButton}>
             {busy ? "Saving..." : "Save date"}
           </button>
         ) : dueDate ? (
-          <button type="button" disabled={busy} onClick={() => save(null)}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => save(null)}
+            className={quietButton}
+          >
             Remove date
           </button>
         ) : null}

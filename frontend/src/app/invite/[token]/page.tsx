@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import LoadError from "../../../components/layout/LoadError";
-import LogoLink from "../../../components/layout/LogoLink";
+import SplitPage from "../../../components/layout/SplitPage";
 import JoinButton from "../../../components/members/JoinButton";
 import { serverGet } from "../../../lib/serverApi";
 import type { InvitedRole } from "../../../types/project";
@@ -18,14 +18,9 @@ export default async function InvitePage({
   const { token } = await params;
 
   return (
-    <>
-      <header className="px-4 py-6 min-[904px]:px-10">
-        <LogoLink />
-      </header>
-      <main className="mx-auto w-full max-w-md px-4 py-8">
-        <Invitation token={token} />
-      </main>
-    </>
+    <SplitPage>
+      <Invitation token={token} />
+    </SplitPage>
   );
 }
 
@@ -45,7 +40,7 @@ async function Invitation({ token }: { token: string }) {
         <h1 className="mb-4 text-4xl font-bold">This link does not work</h1>
         <p className="text-gray-500">
           It may have been used, cancelled or expired. Ask for a new one, or{" "}
-          <Link href="/projects" className="text-gray-950 underline">
+          <Link href="/projects" className="font-bold text-brand underline underline-offset-4">
             go to your projects
           </Link>
           .

@@ -29,7 +29,7 @@ import {
   moveTask,
   renameTask,
 } from "../../lib/tasks";
-import type { Task } from "../../types/task";
+import type { Task, TaskStatus } from "../../types/task";
 import AddForm from "../forms/AddForm";
 import BoardColumn from "./BoardColumn";
 import { cardClass } from "./TaskCard";
@@ -192,6 +192,19 @@ export default function Board({
     }
   }
 
+  // من القائمة ⋯: تنتقل المهمة إلى آخر العمود، دون سحب عبر الشاشة على الجوال
+  async function handleMove(task: Task, status: TaskStatus) {
+    const index = columnTasks(tasks, status).length;
+    try {
+      await moveTask(task.id, status, index);
+      setTasks((current) => placeTask(current, task.id, status, index));
+      router.refresh();
+    } catch (error) {
+      refreshIfOutdated(error);
+      throw error; // البطاقة تعرض الرسالة
+    }
+  }
+
   async function handleDelete(id: number) {
     await deleteTask(id);
     setTasks((current) => current.filter((task) => task.id !== id));
@@ -227,7 +240,8 @@ export default function Board({
         <div className="max-w-2xl">
           <AddForm
             label="New task title"
-            placeholder="What needs to be done?"
+            placeholder="Write a task"
+            button="Add task"
             onAdd={handleAdd}
           />
         </div>
@@ -251,17 +265,17 @@ export default function Board({
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
-        <div className="mt-8 grid items-start gap-5 min-[904px]:grid-cols-3">
-          {columns.map(({ status, label }) => (
+        <div className="mt-6 grid items-start gap-4 min-[904px]:grid-cols-3">
+          {columns.map(({ status }) => (
             <BoardColumn
               key={status}
               projectId={projectId}
               status={status}
-              label={label}
               tasks={columnTasks(tasks, status)}
               canEdit={canEdit}
               locked={saving}
               onRename={handleRename}
+              onMove={handleMove}
               onDelete={handleDelete}
             />
           ))}

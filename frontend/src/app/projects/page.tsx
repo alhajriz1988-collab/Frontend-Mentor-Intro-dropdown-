@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import LoadError from "../../components/layout/LoadError";
 import ProjectList from "../../components/projects/ProjectList";
+import Banner, { bannerTitle } from "../../components/ui/Banner";
 import { serverGet } from "../../lib/serverApi";
 import type { Project } from "../../types/project";
 
@@ -21,9 +22,11 @@ export default async function ProjectsPage() {
   const projects: Project[] = await response.json();
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="mb-8 text-4xl font-bold">Projects</h1>
+    <>
+      <Banner>
+        <h1 className={`${bannerTitle} py-8 min-[904px]:py-14`}>Projects</h1>
+      </Banner>
       <ProjectList initialProjects={projects} />
-    </div>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { fieldClass } from "../ui/styles";
 
 interface TextFieldProps {
   label: string;
@@ -24,7 +25,7 @@ export default function TextField({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-base">
+      <label htmlFor={id} className="text-base font-bold">
         {label}
       </label>
       <input
@@ -33,7 +34,7 @@ export default function TextField({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error !== undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className="h-12 rounded-[10px] border border-gray-500 bg-white px-4 aria-invalid:border-red-700"
+        className={`${fieldClass} h-12 px-4`}
       />
       {note ? (
         <p

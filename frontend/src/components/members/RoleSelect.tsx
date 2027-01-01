@@ -1,4 +1,5 @@
 import type { InvitedRole } from "../../types/project";
+import { fieldClass } from "../ui/styles";
 
 interface RoleSelectProps {
   label: string;
@@ -19,7 +20,7 @@ export default function RoleSelect({
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value as InvitedRole)}
-      className="h-10 rounded-[10px] border border-gray-500 bg-white px-3 text-base"
+      className={`${fieldClass} h-10 px-3 text-base`}
     >
       <option value="Member">Member</option>
       <option value="Viewer">Viewer</option>

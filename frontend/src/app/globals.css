@@ -26,6 +26,26 @@
 }
 
 /*
+  ألوان التطبيق، مأخوذة من رسمة صفحة الهبوط. لتغيير الثيم كله غيّر القيم هنا.
+  brand أغمق من بنفسجي الرسمة (#726cee) ليكون النص الأبيض فوقه واضحًا.
+  لكل حالة لونان: soft للخلفية، والآخر للعلامة بجانب الاسم.
+*/
+@theme {
+  --color-brand: #5b51d8;
+  --color-brand-dark: #463db5;
+  --color-brand-soft: #e9e7fd;
+
+  --color-todo: #b89a00;
+  --color-todo-soft: #fbf5cf;
+  --color-doing: #1f86b3;
+  --color-doing-soft: #ddf0f9;
+  --color-done: #5b51d8;
+  --color-done-soft: #e9e7fd;
+
+  --color-line: #dedde6;
+}
+
+/*
   Tailwind preflight already sets border-box, clears default margins
   and padding, and makes buttons and inputs inherit font and color.
 */
@@ -36,13 +56,6 @@ body {
   font-family: var(--font-family-primary);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
 }
 
 /*
@@ -63,7 +76,10 @@ button.learn-more:hover {
   color: var(--color-gray-950);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-gray-950);
-  outline-offset: 3px;
+/* في طبقة base ليستطيع عنصر فوق خلفية داكنة أن يختار outline-white */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-gray-950);
+    outline-offset: 3px;
+  }
 }

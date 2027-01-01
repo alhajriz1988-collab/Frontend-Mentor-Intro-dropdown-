@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { acceptInvitation } from "../../lib/members";
 import { useAction } from "../../lib/useAction";
+import { primaryButton } from "../ui/styles";
 
 export default function JoinButton({ token }: { token: string }) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function JoinButton({ token }: { token: string }) {
         type="button"
         disabled={busy}
         onClick={handleJoin}
-        className="learn-more h-12 rounded-[10px] px-6 disabled:opacity-60"
+        className={`${primaryButton} w-full`}
       >
         {busy ? "Joining..." : "Join project"}
       </button>

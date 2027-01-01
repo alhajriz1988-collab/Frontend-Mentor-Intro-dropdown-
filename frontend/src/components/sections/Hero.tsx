@@ -43,7 +43,7 @@ export default function Hero() {
         </p>
         <button
           type="button"
-          className="learn-more mt-7 inline-flex h-12 items-center justify-center rounded-full px-4 text-lg font-bold min-[904px]:mt-[3.25rem] min-[904px]:h-14 min-[904px]:px-7"
+          className="learn-more mt-7 inline-flex h-12 items-center justify-center rounded-full px-4 min-[904px]:mt-[3.25rem] min-[904px]:h-14 min-[904px]:px-7"
         >
           {hero.learnMoreLabel}
         </button>

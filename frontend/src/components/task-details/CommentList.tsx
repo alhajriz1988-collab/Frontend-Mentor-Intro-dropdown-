@@ -4,6 +4,9 @@ import { useRouter } from "next/navigation";
 import { deleteComment } from "../../lib/comments";
 import { useAction } from "../../lib/useAction";
 import type { Comment } from "../../types/taskDetails";
+import Avatar from "../ui/Avatar";
+import Icon from "../ui/Icon";
+import { iconButton, panelClass } from "../ui/styles";
 import LocalTime from "./LocalTime";
 
 interface CommentListProps {
@@ -46,9 +49,10 @@ function CommentItem({
 
   return (
     <li
-      className={`rounded-[10px] bg-white p-4 shadow-[0_2px_8px_rgb(20_20_20/0.08)] ${busy ? "opacity-60" : ""}`}
+      className={`${panelClass} p-4 ${busy ? "opacity-60" : ""}`}
     >
-      <div className="mb-2 flex items-baseline gap-4 text-base text-gray-500">
+      <div className="mb-2 flex items-center gap-3 text-base text-gray-500">
+        <Avatar email={comment.author} />
         <p className="min-w-0 flex-1 wrap-anywhere">
           <span className="font-bold text-gray-950">{comment.author}</span>{" "}
           <LocalTime value={comment.createdAt} />
@@ -59,8 +63,9 @@ function CommentItem({
             disabled={busy}
             aria-label={`Delete comment by ${comment.author}`}
             onClick={handleDelete}
+            className={iconButton}
           >
-            Delete
+            <Icon name="trash" />
           </button>
         ) : null}
       </div>

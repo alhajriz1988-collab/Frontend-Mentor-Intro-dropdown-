@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { logout } from "../../lib/auth";
+import { quietButton } from "../ui/styles";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function LogoutButton() {
   return (
     <button
       type="button"
-      className="shrink-0"
+      className={quietButton}
       disabled={status === "busy"}
       onClick={handleLogout}
     >

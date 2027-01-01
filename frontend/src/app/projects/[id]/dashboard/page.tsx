@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import CompletedChart from "../../../../components/dashboard/CompletedChart";
 import DueTasks from "../../../../components/dashboard/DueTasks";
 import LoadError from "../../../../components/layout/LoadError";
+import ProjectHeader from "../../../../components/projects/ProjectHeader";
+import StatusLabel, {
+  statusBackground,
+} from "../../../../components/tasks/StatusLabel";
+import ProgressBar from "../../../../components/ui/ProgressBar";
+import { panelClass } from "../../../../components/ui/styles";
 import { columns, columnTasks } from "../../../../lib/board";
 import { loadProjectTasks } from "../../../../lib/projectTasks";
 import { serverGet } from "../../../../lib/serverApi";
@@ -27,48 +32,32 @@ export default async function DashboardPage({
   const { project, tasks } = data;
   const weeks: CompletedWeek[] = await weeksResponse.json();
   const done = columnTasks(tasks, "Done").length;
-  const percent =
-    tasks.length === 0 ? 0 : Math.floor((done / tasks.length) * 100);
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <Link
-        href={`/projects/${project.id}`}
-        dir="auto"
-        className="text-base text-gray-500 underline wrap-anywhere"
-      >
-        {project.name}
-      </Link>
-      <h1 className="mt-3 mb-8 text-4xl font-bold">Dashboard</h1>
+    <>
+      <ProjectHeader id={project.id} name={project.name} current="dashboard" />
 
       {tasks.length === 0 ? (
-        <p className="text-gray-500">
+        <p className={`${panelClass} p-8 text-center text-gray-500`}>
           No tasks yet. Add some on the board to see progress here.
         </p>
       ) : (
-        <div className="flex flex-col gap-12">
-          <section>
+        <div className="grid gap-5">
+          <section className={`${panelClass} p-5 min-[904px]:p-6`}>
             <h2 className="mb-4 text-2xl font-bold">
               {done} of {tasks.length} done
             </h2>
-            <div
-              role="progressbar"
-              aria-label="Tasks done"
-              aria-valuenow={percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              className="h-3 overflow-hidden rounded-full bg-gray-500/20"
-            >
-              <div
-                className="h-full rounded-full bg-gray-950"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-            <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-base">
-              {columns.map(({ status, label }) => (
-                <div key={status} className="flex gap-2">
-                  <dt className="text-gray-500">{label}</dt>
-                  <dd className="font-bold">
+            <ProgressBar label="Tasks done" done={done} total={tasks.length} />
+            <dl className="mt-5 grid gap-2 min-[640px]:grid-cols-3 min-[640px]:gap-4">
+              {columns.map(({ status }) => (
+                <div
+                  key={status}
+                  className={`flex items-center justify-between rounded-xl px-4 py-2 min-[640px]:block min-[640px]:py-3 ${statusBackground[status]}`}
+                >
+                  <dt className="text-base">
+                    <StatusLabel status={status} />
+                  </dt>
+                  <dd className="text-2xl font-bold min-[640px]:mt-1 min-[640px]:text-3xl">
                     {columnTasks(tasks, status).length}
                   </dd>
                 </div>
@@ -80,6 +69,6 @@ export default async function DashboardPage({
           <CompletedChart weeks={weeks} />
         </div>
       )}
-    </div>
+    </>
   );
 }

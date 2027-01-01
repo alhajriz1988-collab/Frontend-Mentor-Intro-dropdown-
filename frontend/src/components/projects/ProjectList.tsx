@@ -29,17 +29,20 @@ export default function ProjectList({
 
   return (
     <>
-      <AddForm
-        label="New project name"
-        placeholder="Name your project"
-        onAdd={handleAdd}
-      />
+      <div className="max-w-2xl">
+        <AddForm
+          label="New project name"
+          placeholder="Project name"
+          button="Add project"
+          onAdd={handleAdd}
+        />
+      </div>
       {projects.length === 0 ? (
         <p className="mt-8 text-gray-500">
           No projects yet. Add one to start planning tasks.
         </p>
       ) : (
-        <ul className="mt-8 flex flex-col gap-3">
+        <ul className="mt-6 grid gap-4 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
           {projects.map((project) => (
             <ProjectRow
               key={project.id}

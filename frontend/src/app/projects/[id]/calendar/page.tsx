@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import MonthCalendar from "../../../../components/calendar/MonthCalendar";
 import LoadError from "../../../../components/layout/LoadError";
+import ProjectHeader from "../../../../components/projects/ProjectHeader";
 import { loadProjectTasks } from "../../../../lib/projectTasks";
 
 export const metadata: Metadata = { title: "Calendar | Snap" };
@@ -26,14 +26,7 @@ export default async function CalendarPage({
 
   return (
     <>
-      <Link
-        href={`/projects/${project.id}`}
-        dir="auto"
-        className="text-base text-gray-500 underline wrap-anywhere"
-      >
-        {project.name}
-      </Link>
-      <h1 className="mt-3 mb-8 text-4xl font-bold">Calendar</h1>
+      <ProjectHeader id={project.id} name={project.name} current="calendar" />
       <MonthCalendar projectId={project.id} tasks={tasks} month={validMonth} />
     </>
   );

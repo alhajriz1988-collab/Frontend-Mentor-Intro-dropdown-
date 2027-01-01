@@ -7,6 +7,7 @@ import { ApiError } from "../../lib/api";
 import { login, register } from "../../lib/auth";
 import { errorMessage } from "../../lib/errorMessage";
 import { defaultPage } from "../../lib/safeNext";
+import { primaryButton } from "../ui/styles";
 import TextField from "./TextField";
 
 // الصفحتان متشابهتان، والفروق كلها هنا
@@ -115,7 +116,7 @@ export default function AuthForm({ mode, next, askForCode }: AuthFormProps) {
         <button
           type="submit"
           disabled={busy}
-          className="learn-more h-12 rounded-[10px] px-6 font-bold disabled:opacity-60"
+          className={primaryButton}
         >
           {busy ? text.busy : text.button}
         </button>
@@ -127,7 +128,8 @@ export default function AuthForm({ mode, next, askForCode }: AuthFormProps) {
             pathname: text.otherHref,
             query: next === defaultPage ? {} : { next }, // لا نضيع رابط الدعوة
           }}
-          className="text-gray-950 underline">
+          className="font-bold text-brand underline underline-offset-4"
+        >
           {text.otherLabel}
         </Link>
       </p>

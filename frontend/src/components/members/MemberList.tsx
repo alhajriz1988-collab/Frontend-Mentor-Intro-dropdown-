@@ -5,6 +5,8 @@ import { changeRole, removeMember } from "../../lib/members";
 import { useAction } from "../../lib/useAction";
 import type { Member } from "../../types/member";
 import type { InvitedRole } from "../../types/project";
+import Avatar from "../ui/Avatar";
+import { panelClass, quietButton } from "../ui/styles";
 import RoleSelect from "./RoleSelect";
 
 interface MemberListProps {
@@ -19,7 +21,7 @@ export default function MemberList({
   isOwner,
 }: MemberListProps) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className={`${panelClass} divide-y divide-line`}>
       {members.map((member) => (
         <MemberRow
           key={member.userId}
@@ -69,13 +71,18 @@ function MemberRow({
   }
 
   return (
-    <li className="rounded-[10px] bg-white p-4 shadow-[0_2px_8px_rgb(20_20_20/0.08)]">
+    <li className="px-4 py-3.5 min-[904px]:px-5">
       <div
         className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${busy ? "opacity-60" : ""}`}
       >
-        <span className="min-w-0 flex-1 basis-60 wrap-anywhere">
-          {member.email}
-          {member.isYou ? <span className="text-gray-500"> (you)</span> : null}
+        <span className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+          <Avatar email={member.email} />
+          <span className="min-w-0 wrap-anywhere">
+            {member.email}
+            {member.isYou ? (
+              <span className="text-gray-500"> (you)</span>
+            ) : null}
+          </span>
         </span>
         {isOwner && role !== "Owner" ? (
           <RoleSelect
@@ -95,6 +102,7 @@ function MemberRow({
               member.isYou ? "Leave project" : `Remove ${member.email}`
             }
             onClick={handleRemove}
+            className={quietButton}
           >
             {member.isYou ? "Leave" : "Remove"}
           </button>

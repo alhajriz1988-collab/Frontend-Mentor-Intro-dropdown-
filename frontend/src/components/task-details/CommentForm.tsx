@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { addComment } from "../../lib/comments";
 import { useAction } from "../../lib/useAction";
+import { fieldClass, primaryButton } from "../ui/styles";
 
 export default function CommentForm({ taskId }: { taskId: number }) {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function CommentForm({ taskId }: { taskId: number }) {
         dir="auto"
         rows={3}
         readOnly={busy}
-        className="block w-full rounded-[10px] border border-gray-500 bg-white px-4 py-3 aria-invalid:border-red-700"
+        className={`${fieldClass} block w-full px-4 py-3`}
       />
       {error ? (
         <p id={errorId} role="alert" className="mt-3 text-base text-red-700">
@@ -42,7 +43,7 @@ export default function CommentForm({ taskId }: { taskId: number }) {
       <button
         type="submit"
         disabled={busy}
-        className="learn-more mt-3 h-12 rounded-[10px] px-6 font-bold disabled:opacity-60"
+        className={`${primaryButton} mt-3`}
       >
         {busy ? "Sending..." : "Comment"}
       </button>

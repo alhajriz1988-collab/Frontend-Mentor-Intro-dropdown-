@@ -1,5 +1,6 @@
 import { formatDate } from "../../lib/dates";
 import type { CompletedWeek } from "../../types/completedWeek";
+import { panelClass } from "../ui/styles";
 
 const chartHeight = 160; // بالبكسل، لأعلى عمود
 
@@ -9,7 +10,7 @@ export default function CompletedChart({ weeks }: { weeks: CompletedWeek[] }) {
   const max = Math.max(1, ...weeks.map((week) => week.count));
 
   return (
-    <section>
+    <section className={`${panelClass} p-5 min-[904px]:p-6`}>
       <h2 className="mb-1 text-2xl font-bold">Tasks finished each week</h2>
       <p className="mb-6 text-base text-gray-500">
         Last 8 weeks, by the Sunday each week starts on.
@@ -25,7 +26,7 @@ export default function CompletedChart({ weeks }: { weeks: CompletedWeek[] }) {
               <span className="sr-only"> finished, week of </span>
             </span>
             <div
-              className="w-4/5 max-w-10 rounded-t-[4px] bg-gray-950"
+              className="w-4/5 max-w-10 rounded-t-[4px] bg-brand"
               style={{ height: (count / max) * chartHeight }}
             />
             <time

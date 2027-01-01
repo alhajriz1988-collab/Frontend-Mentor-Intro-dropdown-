@@ -6,14 +6,14 @@ import LogoLink from "../../components/layout/LogoLink";
 export default function ProjectsLayout({ children }: LayoutProps<"/projects">) {
   return (
     <>
-      <header className="flex items-center justify-between gap-6 px-4 py-6 min-[904px]:px-10">
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-4 py-4 min-[904px]:px-8">
         <LogoLink />
         {/* Suspense: لا تؤخر الصفحة إلى أن نعرف المستخدم */}
         <Suspense fallback={null}>
           <AccountMenu />
         </Suspense>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-16 min-[904px]:px-8">
         {children}
       </main>
     </>

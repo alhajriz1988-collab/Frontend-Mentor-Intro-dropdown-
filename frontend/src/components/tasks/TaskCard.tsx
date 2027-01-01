@@ -2,8 +2,12 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { columns } from "../../lib/board";
 import { errorMessage } from "../../lib/errorMessage";
-import type { Task } from "../../types/task";
+import type { Task, TaskStatus } from "../../types/task";
+import ActionMenu from "../ui/ActionMenu";
+import Icon from "../ui/Icon";
+import { fieldClass, iconButton, quietButton, smallPrimaryButton } from "../ui/styles";
 import DueBadge from "./DueBadge";
 
 interface TaskCardProps {
@@ -12,11 +16,12 @@ interface TaskCardProps {
   canEdit: boolean;
   locked: boolean;
   onRename: (task: Task, title: string) => Promise<void>;
+  onMove: (task: Task, status: TaskStatus) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }
 
 export const cardClass =
-  "rounded-[10px] bg-white p-4 wrap-anywhere shadow-[0_2px_8px_rgb(20_20_20/0.08)]";
+  "rounded-xl bg-white p-3.5 wrap-anywhere shadow-[0_1px_2px_rgb(20_20_20/0.12)]";
 
 export default function TaskCard({
   projectId,
@@ -24,6 +29,7 @@ export default function TaskCard({
   canEdit,
   locked,
   onRename,
+  onMove,
   onDelete,
 }: TaskCardProps) {
   const [editing, setEditing] = useState(false);
@@ -80,6 +86,12 @@ export default function TaskCard({
     });
   }
 
+  function handleDelete() {
+    // تُحذف معها تعليقاتها ولا يمكن التراجع، فنسأل أولًا
+    if (!window.confirm(`Delete "${task.title}"?`)) return;
+    return run(() => onDelete(task.id));
+  }
+
   return (
     // listeners على البطاقة كلها: اسحبها من أي مكان بالفأرة أو بضغطة مطوّلة باللمس
     <li
@@ -102,7 +114,7 @@ export default function TaskCard({
             dir="auto"
             readOnly={busy}
             autoFocus
-            className="w-full border-b border-gray-500 aria-invalid:border-red-700"
+            className={`${fieldClass} h-11 w-full px-3`}
           />
           {task.title !== titleBefore ? (
             <p role="status" className="text-base text-gray-500">
@@ -110,70 +122,83 @@ export default function TaskCard({
               will replace it.
             </p>
           ) : null}
-          <div className="flex gap-4 text-base">
-            <button type="submit" disabled={busy}>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className={smallPrimaryButton}
+            >
               {busy ? "Saving..." : "Save"}
             </button>
-            <button type="button" disabled={busy} onClick={cancelEditing}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={cancelEditing}
+              className={quietButton}
+            >
               Cancel
             </button>
           </div>
         </form>
       ) : (
         <div className={busy ? "opacity-60" : ""}>
-          <p dir="auto">
-            {/* المتصفح يسحب الروابط بطريقته، فنوقفه ليعمل سحب البطاقة */}
-            <Link
-              href={`/projects/${projectId}/tasks/${task.id}`}
-              draggable={false}
-              className="hover:underline [-webkit-touch-callout:none]"
-            >
-              {task.title}
-            </Link>
-          </p>
+          <div className="flex items-start gap-1">
+            <p dir="auto" className="min-w-0 flex-1 py-1 leading-snug">
+              {/* المتصفح يسحب الروابط بطريقته، فنوقفه ليعمل سحب البطاقة */}
+              <Link
+                href={`/projects/${projectId}/tasks/${task.id}`}
+                draggable={false}
+                className="hover:underline [-webkit-touch-callout:none]"
+              >
+                {task.title}
+              </Link>
+            </p>
+            {canEdit ? (
+              <div className="-mt-1 -mr-1.5 -mb-1 flex">
+                {/* لمستخدمي لوحة المفاتيح: مسافة للالتقاط، ثم الأسهم، ثم مسافة للإفلات */}
+                <button
+                  type="button"
+                  ref={setActivatorNodeRef}
+                  {...attributes}
+                  aria-label={`Move ${task.title}`}
+                  className={`${iconButton} cursor-grab`}
+                >
+                  <Icon name="grip" />
+                </button>
+                <ActionMenu
+                  label={`Actions for ${task.title}`}
+                  disabled={busy || locked}
+                  actions={[
+                    { label: "Edit title", onSelect: startEditing },
+                    ...columns
+                      .filter(({ status }) => status !== task.status)
+                      .map(({ status, label }) => ({
+                        label: `Move to ${label}`,
+                        onSelect: () => run(() => onMove(task, status)),
+                      })),
+                    { label: "Delete", onSelect: handleDelete, danger: true },
+                  ]}
+                />
+              </div>
+            ) : null}
+          </div>
           {task.dueDate || task.commentCount > 0 ? (
-            <p className="mt-1 flex flex-wrap gap-x-4 text-base text-gray-500">
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9375rem] text-gray-500">
               {task.dueDate ? (
                 <DueBadge dueDate={task.dueDate} status={task.status} />
               ) : null}
               {task.commentCount > 0 ? (
-                <span>
-                  {task.commentCount === 1
-                    ? "1 comment"
-                    : `${task.commentCount} comments`}
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon name="comment" />
+                  <span>
+                    {task.commentCount}
+                    <span className="sr-only">
+                      {task.commentCount === 1 ? " comment" : " comments"}
+                    </span>
+                  </span>
                 </span>
               ) : null}
             </p>
-          ) : null}
-          {canEdit ? (
-            <div className="mt-3 flex gap-4 text-base text-gray-500">
-              {/* لمستخدمي لوحة المفاتيح: مسافة للالتقاط، ثم الأسهم، ثم مسافة للإفلات */}
-              <button
-                type="button"
-                ref={setActivatorNodeRef}
-                {...attributes}
-                aria-label={`Move ${task.title}`}
-                className="mr-auto cursor-grab"
-              >
-                Move
-              </button>
-              <button
-                type="button"
-                aria-label={`Edit ${task.title}`}
-                disabled={busy}
-                onClick={startEditing}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                aria-label={`Delete ${task.title}`}
-                disabled={busy}
-                onClick={() => run(() => onDelete(task.id))}
-              >
-                Delete
-              </button>
-            </div>
           ) : null}
         </div>
       )}

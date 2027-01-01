@@ -3,13 +3,22 @@
 import Link from "next/link";
 import { addMonths, formatDate, monthDays } from "../../lib/dates";
 import { useToday } from "../../lib/useToday";
-import type { Task } from "../../types/task";
+import type { Task, TaskStatus } from "../../types/task";
+import Icon from "../ui/Icon";
+import { iconButton, quietButton } from "../ui/styles";
 
 interface MonthCalendarProps {
   projectId: number;
   tasks: Task[];
   month: string | undefined; // بدونه نعرض الشهر الحالي
 }
+
+// لون المهمة هو لون عمودها في اللوحة
+const taskColor: Record<TaskStatus, string> = {
+  Todo: "bg-todo-soft",
+  InProgress: "bg-doing-soft",
+  Done: "bg-done-soft text-gray-500 line-through",
+};
 
 export default function MonthCalendar({
   projectId,
@@ -29,13 +38,26 @@ export default function MonthCalendar({
         <h2 aria-live="polite" className="mr-auto text-2xl font-bold">
           {formatDate(`${shown}-01`, { month: "long", year: "numeric" })}
         </h2>
-        <div className="flex gap-6">
-          <Link href={link(addMonths(shown, -1))} aria-label="Previous month">
-            Previous
+        <div className="flex items-center gap-2">
+          <Link
+            href={link(addMonths(shown, -1))}
+            aria-label="Previous month"
+            className={iconButton}
+          >
+            <Icon name="previous" />
           </Link>
-          <Link href={`/projects/${projectId}/calendar`}>Today</Link>
-          <Link href={link(addMonths(shown, 1))} aria-label="Next month">
-            Next
+          <Link
+            href={`/projects/${projectId}/calendar`}
+            className={quietButton}
+          >
+            Today
+          </Link>
+          <Link
+            href={link(addMonths(shown, 1))}
+            aria-label="Next month"
+            className={iconButton}
+          >
+            <Icon name="next" />
           </Link>
         </div>
       </div>
@@ -58,7 +80,7 @@ export default function MonthCalendar({
           </span>
         ))}
       </div>
-      <ol className="flex flex-col gap-3 min-[904px]:grid min-[904px]:grid-cols-7 min-[904px]:gap-px min-[904px]:overflow-hidden min-[904px]:rounded-[10px] min-[904px]:border min-[904px]:border-gray-500/20 min-[904px]:bg-gray-500/20">
+      <ol className="flex flex-col gap-3 min-[904px]:grid min-[904px]:grid-cols-7 min-[904px]:gap-px min-[904px]:overflow-hidden min-[904px]:rounded-2xl min-[904px]:border min-[904px]:border-line min-[904px]:bg-line">
         {days.map((day) => {
           const dayTasks = monthTasks.filter((task) => task.dueDate === day);
           const isToday = day === today;
@@ -67,13 +89,15 @@ export default function MonthCalendar({
             <li
               key={day}
               aria-current={isToday ? "date" : undefined}
-              className={`min-w-0 rounded-[10px] p-4 min-[904px]:min-h-28 min-[904px]:rounded-none min-[904px]:p-2 ${
+              className={`min-w-0 rounded-2xl border border-line p-4 min-[904px]:border-0 min-[904px]:min-h-28 min-[904px]:rounded-none min-[904px]:p-2 ${
                 day.startsWith(shown) ? "bg-white" : "bg-gray-50"
               } ${dayTasks.length === 0 ? "max-[903px]:hidden" : ""}`}
             >
               <time
                 dateTime={day}
-                className={`text-base ${isToday ? "font-bold" : "text-gray-500"}`}
+                className={`text-base ${isToday
+                    ? "rounded-full bg-brand px-2.5 py-0.5 font-bold text-white"
+                    : "text-gray-500"}`}
               >
                 <span className="min-[904px]:hidden">
                   {formatDate(day, {
@@ -87,18 +111,18 @@ export default function MonthCalendar({
                 </span>
                 {isToday ? " Today" : ""}
               </time>
-              <ul className="mt-1 flex flex-col gap-1">
+              <ul className="mt-2 flex flex-col gap-1">
                 {dayTasks.map((task) => (
                   <li key={task.id}>
                     <Link
                       href={`/projects/${projectId}/tasks/${task.id}`}
                       dir="auto"
-                      className={`block text-base wrap-anywhere hover:underline ${
-                        task.status === "Done"
-                          ? "text-gray-500 line-through"
-                          : task.dueDate! < today
-                            ? "text-red-700"
-                            : ""
+                      className={`block rounded-md px-2 py-1 text-[0.9375rem] leading-snug wrap-anywhere hover:underline ${
+                        taskColor[task.status]
+                      } ${
+                        task.status !== "Done" && task.dueDate! < today
+                          ? "font-bold text-red-700"
+                          : ""
                       }`}
                     >
                       {task.title}

@@ -2,15 +2,22 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { errorMessage } from "../../lib/errorMessage";
+import { fieldClass, primaryButton } from "../ui/styles";
 
 interface AddFormProps {
   label: string;
   placeholder: string;
+  button: string;
   onAdd: (value: string) => Promise<void>;
 }
 
 // حقل وزر إضافة، تستخدمه المشاريع والمهام
-export default function AddForm({ label, placeholder, onAdd }: AddFormProps) {
+export default function AddForm({
+  label,
+  placeholder,
+  button,
+  onAdd,
+}: AddFormProps) {
   const [value, setValue] = useState("");
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
@@ -32,7 +39,7 @@ export default function AddForm({ label, placeholder, onAdd }: AddFormProps) {
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="flex gap-3">
+      <form onSubmit={handleSubmit} className="flex gap-2 min-[904px]:gap-3">
         <input
           value={value}
           onChange={(event) => {
@@ -45,14 +52,14 @@ export default function AddForm({ label, placeholder, onAdd }: AddFormProps) {
           placeholder={placeholder}
           dir="auto"
           readOnly={adding}
-          className="h-12 min-w-0 flex-1 rounded-[10px] border border-gray-500 bg-white px-4 aria-invalid:border-red-700"
+          className={`${fieldClass} h-12 min-w-0 flex-1 px-4`}
         />
         <button
           type="submit"
           disabled={adding}
-          className="learn-more h-12 rounded-[10px] px-6 font-bold disabled:opacity-60"
+          className={`${primaryButton} max-[903px]:px-4`}
         >
-          {adding ? "Adding..." : "Add"}
+          {adding ? "Adding..." : button}
         </button>
       </form>
       {error ? (
